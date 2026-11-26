@@ -7,7 +7,6 @@
  */
 class IServico {
 public:
-
     /** @brief Permite destruir um serviço derivado pelo tipo base. */
     virtual ~IServico() {}
 
@@ -24,9 +23,6 @@ public:
      * @return true se a sessão existia e foi removida; false se o id é inválido ou já foi removido.
      */
     virtual bool remove(int idSessao) = 0;
-private:
-    IServico(const IServico&);
-    IServico& operator=(const IServico&);
 };
 
 #endif

@@ -12,7 +12,6 @@
 template <class T, class F>
 class IConsulta {
 public:
-    
 
     /** @brief Permite destruir uma implementação derivada pelo tipo base. */
     virtual ~IConsulta() {}
@@ -26,9 +25,6 @@ public:
      * @return true se a consulta foi permitida e executada (mesmo sem resultados); false se foi negada.
      */
     virtual bool query(const F& filtro, IColecao<T>& resultado, int idSessao) = 0;
-private:
-    IConsulta(const IConsulta&);
-    IConsulta& operator=(const IConsulta&);
 };
 
 #endif
