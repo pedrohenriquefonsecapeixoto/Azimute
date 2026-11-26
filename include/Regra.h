@@ -9,7 +9,8 @@
 template <class T>
 class Regra {
 public:
-
+    /** @brief Inicializa a parte comum de uma regra. */
+    Regra() {}
 
     /** @brief Permite destruir uma regra derivada pelo tipo base. */
     virtual ~Regra() {}

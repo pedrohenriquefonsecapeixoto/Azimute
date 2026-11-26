@@ -7,7 +7,8 @@
  */
 class IServico {
 public:
-
+    /** @brief Inicializa a parte comum de um serviço. */
+    IServico() {}
     /** @brief Permite destruir um serviço derivado pelo tipo base. */
     virtual ~IServico() {}
 
