@@ -15,6 +15,7 @@
  */
 class IRepositorio {
 public:
+ 
     /** @brief Permite destruir um repositório derivado pelo tipo base. */
     virtual ~IRepositorio() {}
 
@@ -65,6 +66,9 @@ public:
     virtual int alertCount() const = 0;
     /** @brief Obtém um alerta por posição. @param indice Posição. @return Alerta. @throw std::out_of_range Se a posição for inválida. */
     virtual const IAlerta& alertAt(int indice) const = 0;
+private:
+    IRepositorio(const IRepositorio&);
+    IRepositorio& operator=(const IRepositorio&);
 };
 
 #endif
