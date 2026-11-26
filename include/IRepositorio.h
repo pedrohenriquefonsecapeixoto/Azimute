@@ -15,8 +15,7 @@
  */
 class IRepositorio {
 public:
-    /** @brief Inicializa a parte comum de um repositório. */
-    IRepositorio() {}
+ 
     /** @brief Permite destruir um repositório derivado pelo tipo base. */
     virtual ~IRepositorio() {}
 

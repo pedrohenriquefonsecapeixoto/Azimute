@@ -12,8 +12,7 @@
 template <class T, class F>
 class IConsulta {
 public:
-    /** @brief Inicializa a parte comum de uma consulta. */
-    IConsulta() {}
+    
 
     /** @brief Permite destruir uma implementação derivada pelo tipo base. */
     virtual ~IConsulta() {}
