@@ -20,6 +20,8 @@ public:
      * @return true se a regra aceitar os dados; false se os rejeitar.
      */
     virtual bool allows(const T& dados) const = 0; // true = aceita
+protected:
+    Regra() = default;
 private:
     // Copia proibida: declarada e nunca implementada.
     Regra(const Regra&);
