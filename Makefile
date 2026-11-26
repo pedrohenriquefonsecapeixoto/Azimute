@@ -1,6 +1,6 @@
 CXX ?= g++
 CPPFLAGS += -Iinclude -Isrc/moduloConcre
-CXXFLAGS ?= -std=c++17 -Wall -Wextra -pedantic
+CXXFLAGS ?= -std=c++14 -Wall -Wextra -pedantic
 
 ifeq ($(OS),Windows_NT)
 SHELL := cmd.exe
@@ -11,6 +11,7 @@ endif
 
 MODULO = $(wildcard src/moduloConcre/*.cpp)
 APP = bin/azimute$(EXE)
+UNITARIO = bin/teste_unitario$(EXE)
 FUNCIONAL = bin/teste_funcional$(EXE)
 
 build: | bin
@@ -25,18 +26,24 @@ build_func: | bin
 run_func: build_func
 	./$(FUNCIONAL)
 
-all: build build_func
+build_unit: | bin
+	$(CXX) $(CPPFLAGS) $(CXXFLAGS) $(wildcard test/unit/*.cpp) $(MODULO) -o $(UNITARIO)
 
-test: run_func
+run_unit: build_unit
+	./$(UNITARIO)
+
+all: build build_func build_unit
+
+test: run_func run_unit
 
 bin:
 	mkdir bin
 
 clean:
 ifeq ($(OS),Windows_NT)
-	powershell -NoProfile -NonInteractive -Command "foreach ($$arquivo in @('$(APP)', '$(FUNCIONAL)')) { if (Test-Path -LiteralPath $$arquivo) { Remove-Item -LiteralPath $$arquivo -Force -ErrorAction Stop } }"
+	powershell -NoProfile -NonInteractive -Command "foreach ($$arquivo in @('$(APP)', '$(FUNCIONAL)', '$(UNITARIO)')) { if (Test-Path -LiteralPath $$arquivo) { Remove-Item -LiteralPath $$arquivo -Force -ErrorAction Stop } }"
 else
-	$(RM) $(APP) $(FUNCIONAL)
+	$(RM) $(APP) $(FUNCIONAL) $(UNITARIO)
 endif
 
-.PHONY: all build run build_func run_func test clean
+.PHONY: all build run build_func run_func build_unit run_unit test clean

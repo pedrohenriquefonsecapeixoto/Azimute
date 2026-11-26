@@ -11,16 +11,17 @@ workflow:
     - if: '$CI_COMMIT_BRANCH'
 
 variables:
-  CXXFLAGS: "-Werror"
+  CXXFLAGS: "-std=c++14 -Wall -Wextra -pedantic -Werror"
 
 validar:
   stage: test
   tags:
     - saas-linux-small-amd64
   script:
-    - make run_func
+    - make all test
   artifacts:
     paths:
       - bin/azimute
       - bin/teste_funcional
+      - bin/teste_unitario
     expire_in: 1 week
