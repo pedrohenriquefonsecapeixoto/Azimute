@@ -7,7 +7,9 @@ using namespace std;
 
 Data::Data() : ano_(0), mes_(0), dia_(0){}
 Data::Data(int ano, int mes, int dia) : ano_(ano), mes_(mes), dia_(dia){}
-Data::Data(const Data& outro) : ano_(outro.ano_), mes_(outro.mes_), dia_(outro.dia_){}
+Data::Data(const Data& outro) : IData(outro), ano_(outro.ano_), mes_(outro.mes_), dia_(outro.dia_){}
+
+Data::Data(const IData& outro) : ano_(outro.year()), mes_(outro.month()), dia_(outro.day()){}
 
 Data& Data::operator=(const Data& outro){
     if (this != &outro) {
@@ -47,6 +49,14 @@ bool Data::operator<=(const Data& outro) const {
 
 bool Data::operator==(const Data& outro) const { 
     return tie(ano_, mes_, dia_) == tie(outro.ano_, outro.mes_, outro.dia_); 
+}
+
+bool Data::lessOrEqual(const IData& outro) const {
+    return tie(ano_, mes_, dia_) <= make_tuple(outro.year(), outro.month(), outro.day());
+}
+
+bool Data::equals(const IData& outro) const {
+    return tie(ano_, mes_, dia_) == make_tuple(outro.year(), outro.month(), outro.day());
 }
 
 Data Data::today() {

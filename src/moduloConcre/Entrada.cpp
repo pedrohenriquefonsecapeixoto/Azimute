@@ -4,12 +4,15 @@ using namespace std;
 
 DadosUsuario::DadosUsuario() : idSecao_(0) {}
 
-DadosUsuario::DadosUsuario(const string& nome, const Data& nascimento, const string& vinculo,
+DadosUsuario::DadosUsuario(const string& nome, const IData& nascimento, const string& vinculo,
              const string& papel, int idSecao)
     : nome_(nome), nasc_(nascimento), vinculo_(vinculo), papel_(papel), idSecao_(idSecao) {}
 
 DadosUsuario::DadosUsuario(const DadosUsuario& outro)
-    : nome_(outro.nome_), nasc_(outro.nasc_), vinculo_(outro.vinculo_), papel_(outro.papel_), idSecao_(outro.idSecao_) {}
+    : IDadosUsuario(outro), nome_(outro.nome_), nasc_(outro.nasc_), vinculo_(outro.vinculo_), papel_(outro.papel_), idSecao_(outro.idSecao_) {}
+
+DadosUsuario::DadosUsuario(const IDadosUsuario& outro)
+    : nome_(outro.name()), nasc_(outro.birth()), vinculo_(outro.bond()), papel_(outro.role()), idSecao_(outro.sectionId()) {}
 
 DadosUsuario& DadosUsuario::operator=(const DadosUsuario& outro) {
     if (this != &outro) {
@@ -28,9 +31,9 @@ string DadosUsuario::name() const {
     return nome_; 
 }
 
-Data DadosUsuario::birth() const {
+const Data& DadosUsuario::birth() const {
     return nasc_; 
-    }
+}
 
 string DadosUsuario::bond() const { 
     return vinculo_; 
@@ -46,15 +49,19 @@ int DadosUsuario::sectionId() const {
 
 DadosAtividade::DadosAtividade() {}
 
-DadosAtividade::DadosAtividade(const string& titulo, const Data& data, const string& horario,
+DadosAtividade::DadosAtividade(const string& titulo, const IData& data, const string& horario,
                const string& local, const string& tipo, const string& ramo,
                const string& descricao)
     : titulo_(titulo), data_(data), horario_(horario), local_(local),
       tipo_(tipo), ramo_(ramo), descricao_(descricao) {}
 
 DadosAtividade::DadosAtividade(const DadosAtividade& outro)
-    : titulo_(outro.titulo_), data_(outro.data_), horario_(outro.horario_), local_(outro.local_),
+    : IDadosAtividade(outro), titulo_(outro.titulo_), data_(outro.data_), horario_(outro.horario_), local_(outro.local_),
       tipo_(outro.tipo_), ramo_(outro.ramo_), descricao_(outro.descricao_) {}
+
+DadosAtividade::DadosAtividade(const IDadosAtividade& outro)
+    : titulo_(outro.title()), data_(outro.date()), horario_(outro.startTime()), local_(outro.place()),
+      tipo_(outro.type()), ramo_(outro.branch()), descricao_(outro.description()) {}
 
 DadosAtividade& DadosAtividade::operator=(const DadosAtividade& outro) {
     if (this != &outro) {
@@ -75,7 +82,7 @@ string DadosAtividade::title() const {
     return titulo_; 
 }
 
-Data DadosAtividade::date() const { 
+const Data& DadosAtividade::date() const { 
     return data_; 
 }
 
@@ -131,12 +138,12 @@ string DadosAtividade::description() const {
     return descricao_; 
 }
 
-FiltroAtividade::FiltroAtividade(const Data& inicio, const Data& fim,
+FiltroAtividade::FiltroAtividade(const IData& inicio, const IData& fim,
                          const string& situacao, int idSecao)
     : inicio_(inicio), fim_(fim), situacao_(situacao), idSecao_(idSecao) {}
 
 FiltroAtividade::FiltroAtividade(const FiltroAtividade& outro)
-    : inicio_(outro.inicio_), fim_(outro.fim_), situacao_(outro.situacao_), idSecao_(outro.idSecao_) {}
+    : IFiltroAtividade(outro), inicio_(outro.inicio_), fim_(outro.fim_), situacao_(outro.situacao_), idSecao_(outro.idSecao_) {}
 
 FiltroAtividade& FiltroAtividade::operator=(const FiltroAtividade& outro) {
     if (this != &outro) {
@@ -150,11 +157,11 @@ FiltroAtividade& FiltroAtividade::operator=(const FiltroAtividade& outro) {
 
 FiltroAtividade::~FiltroAtividade() {}
 
-Data FiltroAtividade::start() const { 
+const Data& FiltroAtividade::start() const { 
     return inicio_; 
 }
 
-Data FiltroAtividade::end() const { 
+const Data& FiltroAtividade::end() const { 
     return fim_; 
 }
 
@@ -166,12 +173,12 @@ int FiltroAtividade::sectionId() const {
     return idSecao_; 
 }
 
-FiltroHistorico::FiltroHistorico(const Data& inicio, const Data& fim,
+FiltroHistorico::FiltroHistorico(const IData& inicio, const IData& fim,
                          int idIntegrante, int idSecao)
     : inicio_(inicio), fim_(fim), idIntegrante_(idIntegrante), idSecao_(idSecao) {}
 
 FiltroHistorico::FiltroHistorico(const FiltroHistorico& outro)
-    : inicio_(outro.inicio_), fim_(outro.fim_), idIntegrante_(outro.idIntegrante_), idSecao_(outro.idSecao_) {}
+    : IFiltroHistorico(outro), inicio_(outro.inicio_), fim_(outro.fim_), idIntegrante_(outro.idIntegrante_), idSecao_(outro.idSecao_) {}
 
 FiltroHistorico& FiltroHistorico::operator=(const FiltroHistorico& outro) {
     if (this != &outro) {
@@ -185,11 +192,11 @@ FiltroHistorico& FiltroHistorico::operator=(const FiltroHistorico& outro) {
 
 FiltroHistorico::~FiltroHistorico() {}
 
-Data FiltroHistorico::start() const { 
+const Data& FiltroHistorico::start() const { 
     return inicio_; 
 }
 
-Data FiltroHistorico::end() const { 
+const Data& FiltroHistorico::end() const { 
     return fim_; 
 }
 
@@ -203,7 +210,7 @@ int FiltroHistorico::sectionId() const {
 
 FiltroAlerta::FiltroAlerta() {}
 
-FiltroAlerta::FiltroAlerta(const FiltroAlerta&) {}
+FiltroAlerta::FiltroAlerta(const FiltroAlerta& outro) : IFiltroAlerta(outro) {}
 
 FiltroAlerta& FiltroAlerta::operator=(const FiltroAlerta&) { 
     return *this; 
