@@ -1,4 +1,5 @@
 #include "Menu.h"
+#include "Repositorio.h"
 #include <iostream>
 #include <string>
 #include <exception>
@@ -7,7 +8,7 @@
 #include "ServicoUsuarios.h"
 #include "ServicoAtividades.h"
 #include "ServicoPresenca.h"
-#include "../../include/Colecao.h"
+#include "Colecao.h"
 #include "Entidades.h"
 
 using namespace std;
@@ -76,7 +77,7 @@ DadosUsuario dadosUsuario() {
  * @param idChefeAtividades Identificador da sessão do Chefe Escotista no serviço de atividades.
  * @return true se o cadastro for confirmado; false se for recusado ou ocorrer uma exceção capturada.
  */
-bool cadastrarAtividade(ServicoAtividades& atividades, int idChefeAtividades) {
+bool cadastrarAtividade(IServicoAtividades& atividades, int idChefeAtividades) {
     try {
         string titulo = texto("Titulo: ");
         Data dia = data();
@@ -103,13 +104,15 @@ bool cadastrarAtividade(ServicoAtividades& atividades, int idChefeAtividades) {
  * @param idChefeAtividades Identificador da sessão do Chefe Escotista no serviço de atividades.
  * @return true se a listagem terminar, mesmo sem resultados; false se ocorrer uma exceção capturada.
  */
-bool listarAtividades(ServicoAtividades& atividades, int idChefeAtividades) {
+bool listarAtividades(IServicoAtividades& atividades, int idChefeAtividades) {
     try {
-        auto lista = atividades.query(FiltroAtividade(Data(1, 1, 1), Data(9999, 12, 31)), idChefeAtividades);
+        Colecao<IAtividade, Atividade> listaConcreta;
+        IColecao<IAtividade>& lista = listaConcreta;
+        atividades.query(FiltroAtividade(Data(1, 1, 1), Data(9999, 12, 31)), lista, idChefeAtividades);
         cout << lista.size() << " atividade(s)\n";
-        for (auto i = lista.iterator(); i.hasNext();) {
-            const Atividade& a = i.next();
-            Data d = a.details().date();
+        for (Iterador<IAtividade> i(&lista); i.hasNext();) {
+            const IAtividade& a = i.next();
+            const IData& d = a.details().date();
             cout << a.id() << " - " << a.details().title() << " - "
                  << d.day() << '/' << d.month() << '/' << d.year() << ' '
                  << a.details().startTime() << '\n';
@@ -127,18 +130,20 @@ bool listarAtividades(ServicoAtividades& atividades, int idChefeAtividades) {
  * @param idChefePresenca Identificador da sessão do Chefe Escotista no serviço de presença.
  * @return true se o registro for concluído; false se não houver integrantes disponíveis ou marcações, se o registro for recusado ou se ocorrer uma exceção capturada.
  */
-bool registrarPresenca(ServicoPresenca& presenca, int idChefePresenca) {
+bool registrarPresenca(IServicoPresenca& presenca, int idChefePresenca) {
     try {
         int idAtividade = numero("ID da atividade: ");
-        Colecao<Usuario> integrantes = presenca.listMembers(idAtividade, idChefePresenca);
-        if (integrantes.size() == 0) {
+        Colecao<IUsuario, Usuario> integrantesConcreta;
+        IColecao<IUsuario>& integrantes = integrantesConcreta;
+        if (!presenca.listMembers(idAtividade, integrantes, idChefePresenca) || integrantes.size() == 0) {
             cout << "Atividade nao encontrada, de outra secao ou sem integrantes inscritos.\n";
             return false;
         }
         const string situacoes[] = {"Presente", "Ausente", "Atraso"};
-        Colecao<Participacao> marcacoes;
-        for (auto i = integrantes.iterator(); i.hasNext();) {
-            const Usuario& jovem = i.next();
+        Colecao<IParticipacao, Participacao> marcacoesConcreta;
+        IColecao<IParticipacao>& marcacoes = marcacoesConcreta;
+        for (Iterador<IUsuario> i(&integrantes); i.hasNext();) {
+            const IUsuario& jovem = i.next();
             cout << jovem.id() << " - " << jovem.details().name() << '\n';
             int opcao = numero("1 Presente, 2 Ausente, 3 Atraso, 0 sem marcacao: ");
             if (opcao >= 1 && opcao <= 3)
@@ -170,7 +175,7 @@ bool registrarPresenca(ServicoPresenca& presenca, int idChefePresenca) {
  * @param idDirigentePresenca Identificador da sessão do Dirigente da UEL no serviço de presença.
  * @return true se o histórico e a frequência forem exibidos; false se as datas forem inválidas, não houver registros, a consulta for recusada ou ocorrer uma exceção capturada.
  */
-bool consultarHistorico(ServicoPresenca& presenca, int idDirigentePresenca) {
+bool consultarHistorico(IServicoPresenca& presenca, int idDirigentePresenca) {
     try {
         int membro = numero("ID do jovem: ");
         cout << "Inicio do periodo\n";
@@ -182,14 +187,16 @@ bool consultarHistorico(ServicoPresenca& presenca, int idDirigentePresenca) {
             return false;
         }
         FiltroHistorico filtro(inicio, fim, membro);
-        Colecao<Participacao> historico = presenca.query(filtro, idDirigentePresenca);
+        Colecao<IParticipacao, Participacao> historicoConcreta;
+        IColecao<IParticipacao>& historico = historicoConcreta;
+        presenca.query(filtro, historico, idDirigentePresenca);
         double percentual;
         if (!presenca.attendancePercentage(filtro, percentual, idDirigentePresenca)) {
             cout << "Sem registros no periodo ou consulta recusada.\n";
             return false;
         }
-        for (auto i = historico.iterator(); i.hasNext();) {
-            const Participacao& registro = i.next();
+        for (Iterador<IParticipacao> i(&historico); i.hasNext();) {
+            const IParticipacao& registro = i.next();
             cout << "Atividade " << registro.activityId() << ": " << registro.status() << '\n';
         }
         cout << "Frequencia: " << percentual << "%\n";
@@ -208,12 +215,15 @@ void menu() {
     Sessao sessaoDirigente(dirigente);
     Usuario carlos(2, DadosUsuario("Chefe Escotista", Data(1980, 1, 1), "UEL", "Chefe Escotista", 2));
     Sessao sessaoChefe(carlos);
-    ServicoAtividades atividades;
+    ServicoAtividades atividadesConcreto{Repositorio::instance()};
+    IServicoAtividades& atividades = atividadesConcreto;
     int idChefeAtividades = atividades.add(sessaoChefe);
-    ServicoPresenca presenca;
+    ServicoPresenca presencaConcreto{Repositorio::instance()};
+    IServicoPresenca& presenca = presencaConcreto;
     int idChefePresenca = presenca.add(sessaoChefe);
     int idDirigentePresenca = presenca.add(sessaoDirigente);
-    ServicoUsuarios usuarios;
+    ServicoUsuarios usuariosConcreto{Repositorio::instance()};
+    IServicoUsuarios& usuarios = usuariosConcreto;
     int idDirigenteUsuarios = usuarios.add(sessaoDirigente);
     cout << "Azimute - cadastrar usuario.\n";
     while (true) {

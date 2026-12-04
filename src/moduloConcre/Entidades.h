@@ -4,6 +4,10 @@
 #include <string>
 #include <vector>
 #include "Entrada.h"
+#include "../../include/IAtividade.h"
+#include "../../include/IParticipacao.h"
+#include "../../include/IJustificativa.h"
+#include "../../include/IAlerta.h"
 
 using namespace std;
 
@@ -12,7 +16,7 @@ using namespace std;
 /**
  * @brief Representa uma atividade ou evento de uma seção e os integrantes inscritos.
  */
-class Atividade {
+class Atividade : public IAtividade {
 public:
     /**
      * @brief Cria uma atividade com identificadores de atividade e seção iguais a zero.
@@ -25,7 +29,7 @@ public:
      * @param idSecao Identificador da seção.
      * @param situacao Situação atribuída à atividade, como Confirmada, Realizada ou Cancelada.
      */
-    Atividade(int id, const DadosAtividade& dados, int idSecao, const string& situacao);
+    Atividade(int id, const IDadosAtividade& dados, int idSecao, const string& situacao);
     /**
      * @brief Cria uma cópia de outra atividade, incluindo seus integrantes.
      * @param outro Atividade cujos dados serão copiados.
@@ -41,45 +45,57 @@ public:
     /**
      * @brief Destrói a atividade e libera os recursos dos seus atributos.
      */
-    ~Atividade();
+    virtual ~Atividade();
 
     /**
      * @brief Consulta o identificador da atividade.
      * @return Inteiro que identifica a atividade; 
      */
-    int id() const;
+    int id() const override;
 
     /**
      * @brief Consulta os dados da atividade.
      * @return Referência constante ao objeto DadosAtividade armazenado nesta atividade.
      */
-    const DadosAtividade& details() const;
+    const DadosAtividade& details() const override;
 
      /**
      * @brief Consulta a seção à qual a atividade pertence.
      * @return Inteiro com o identificador da seção.
      */
-    int sectionId() const;
+    int sectionId() const override;
 
     /**
      * @brief Consulta a situação da atividade.
      * @return String com a situação armazenada, como Confirmada, Realizada ou Cancelada.
      */
-    string status() const; // Confirmada, Realizada, Cancelada
+    string status() const override; // Confirmada, Realizada, Cancelada
     
     /**
      * @brief Consulta os identificadores dos integrantes inscritos na atividade.
      * @return Referência constante ao vetor de identificadores; o vetor estará vazio se não houver inscrições.
      */
-    const vector<int>& members() const; // ids dos integrantes cadastrados na atividade
+    const vector<int>& members() const override; // ids dos integrantes cadastrados na atividade
     
     /**
      * @brief Adiciona um identificador à lista de integrantes da atividade.
      * @param idIntegrante Identificador do integrante a ser adicionado.
      * @throws bad_alloc Se faltar memória para ampliar a lista de integrantes.
      */
-    void enroll(int idIntegrante);
+    void enroll(int idIntegrante) override;
+
+    /**
+     * @brief Copia o id, os dados, a seção, a situação e os integrantes de outra atividade para esta.
+     * @param outro Atividade (interface) cujos dados serão copiados.
+     * @throws bad_alloc Se faltar memória; nesse caso esta atividade não muda.
+     */
+    Atividade& operator=(const IAtividade& outro) override;
+
 private:
+    friend void unit_Atividade_operator_assign(void);   // teste unitario acessa o estado privado
+    friend void unit_Atividade_members(void);   // teste unitario acessa o estado privado
+    friend void unit_Atividade_enroll(void);   // teste unitario acessa o estado privado
+    friend void unit_Atividade_operator_assign_interface(void);   // teste unitario acessa o estado privado
     int id_;
     DadosAtividade dados_;
     int idSecao_;
@@ -91,7 +107,7 @@ private:
 /**
  * @brief Representa a presença, ausência ou atraso de um integrante em uma atividade.
  */
-class Participacao {
+class Participacao : public IParticipacao {
 public:
 
     /**
@@ -107,6 +123,12 @@ public:
      */
     Participacao(const Participacao& outro);
 
+    /**
+     * @brief Cria uma participação copiando os dados de qualquer IParticipacao.
+     * @param outro Participação (interface) cujos dados serão copiados.
+     */
+    explicit Participacao(const IParticipacao& outro);
+
 
     /**
      * @brief Copia os dados de outra participação para esta participação.
@@ -119,35 +141,35 @@ public:
     /**
      * @brief Destrói o objeto de participação.
      */
-    ~Participacao();
+    virtual ~Participacao();
     
     
     /**
      * @brief Consulta o integrante ao qual a participação pertence.
      * @return Inteiro com o identificador do integrante.
      */
-    int memberId() const;
+    int memberId() const override;
     
     
     /**
      * @brief Consulta a situação de participação do integrante.
      * @return String com a situação armazenada, como Presente, Ausente ou Atraso.
      */
-    string status() const; // Presente, Ausente, Atraso
+    string status() const override; // Presente, Ausente, Atraso
     
     
     /**
      * @brief Consulta a atividade associada à participação.
      * @return Inteiro com o identificador da atividade; zero enquanto não houver associação.
      */
-    int activityId() const;
+    int activityId() const override;
     
     
     /**
      * @brief Consulta o instante em que a participação foi registrada.
      * @return Valor time_t com o instante associado; zero enquanto o registro não tiver sido associado.
      */
-    time_t recordedAt() const;
+    time_t recordedAt() const override;
     
     
     /**
@@ -155,8 +177,13 @@ public:
      * @param idAtividade Identificador da atividade.
      * @param quando Instante do registro, representado por time_t.
      */
-    void attach(int idAtividade, time_t quando);
+    void attach(int idAtividade, time_t quando) override;
+
 private:
+    friend void unit_Participacao_operator_assign(void);   // teste unitario acessa o estado privado
+    friend void unit_Participacao_activityId(void);   // teste unitario acessa o estado privado
+    friend void unit_Participacao_recordedAt(void);   // teste unitario acessa o estado privado
+    friend void unit_Participacao_attach(void);   // teste unitario acessa o estado privado
     int idAtividade_, idIntegrante_;
     string situacao_;
     time_t registradoEm_;
@@ -165,7 +192,7 @@ private:
 /**
  * @brief Representa a justificativa de um integrante para uma atividade e seu estado de análise.
  */
-class Justificativa {
+class Justificativa : public IJustificativa {
 public:
     /**
      * @brief Cria uma justificativa com os identificadores e o estado informados.
@@ -193,32 +220,45 @@ public:
     /**
      * @brief Destrói o objeto de justificativa.
      */
-    ~Justificativa();
+    virtual ~Justificativa();
 
      /**
      * @brief Consulta o identificador da justificativa.
      * @return Inteiro que identifica a justificativa.
      */
-    int id() const;
+    int id() const override;
+
+    /**
+     * @brief Consulta o integrante que enviou a justificativa.
+     * @return Inteiro com o identificador do integrante.
+     */
+    int memberId() const override;
+
+    /**
+     * @brief Consulta a atividade justificada.
+     * @return Inteiro com o identificador da atividade.
+     */
+    int activityId() const override;
 
     /**
      * @brief Consulta a seção associada à justificativa.
      * @return Inteiro com o identificador da seção.
      */
-    int sectionId() const;
+    int sectionId() const override;
 
     /**
      * @brief Consulta o estado de análise da justificativa.
      * @return String com o estado armazenado, como Pendente, Aceita ou Recusada.
      */
-    string status() const; // Pendente, Aceita, Recusada
+    string status() const override; // Pendente, Aceita, Recusada
     
     /**
      * @brief Substitui o estado de análise da justificativa pelo valor informado.
      * @param estado Novo estado a ser armazenado, como Pendente, Aceita ou Recusada.
      */
-    void setStatus(const string& estado);
+    void setStatus(const string& estado) override;
 private:
+    friend void unit_Justificativa_setStatus(void);   // teste unitario acessa o estado privado
     int id_, idIntegrante_, idAtividade_, idSecao_;
     string estado_;
 };
@@ -226,7 +266,7 @@ private:
 /**
  * @brief Relaciona um destinatário a uma justificativa para permitir a consulta de alertas pendentes.
  */
-class Alerta {
+class Alerta : public IAlerta {
 public:
 /**
      * @brief Cria um alerta com o destinatário e a justificativa informados.
@@ -252,18 +292,19 @@ public:
     /**
      * @brief Destrói o objeto de alerta.
      */
-    ~Alerta();
+    virtual ~Alerta();
 
     /**
      * @brief Consulta o destinatário do alerta.
      * @return Inteiro com o identificador do destinatário.
      */
-    int recipientId() const;
+    int recipientId() const override;
     /**
      * @brief Consulta a justificativa associada ao alerta.
      * @return Inteiro com o identificador da justificativa.
      */
-    int justificationId() const;
+    int justificationId() const override;
+
 private:
     int idDest_, idJust_;
 };

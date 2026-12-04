@@ -4,7 +4,7 @@ using namespace std;
 
 Usuario::Usuario() : id_(0){}
 
-Usuario::Usuario(int id, const DadosUsuario& dados) : id_(id), dados_(dados){}
+Usuario::Usuario(int id, const IDadosUsuario& dados) : id_(id), dados_(dados){}
 
 Usuario::Usuario(const Usuario& outro) : id_(outro.id_), dados_(outro.dados_){}
 
@@ -17,6 +17,12 @@ Usuario& Usuario::operator=(const Usuario& outro){
 }
 
 Usuario::~Usuario(){}
+
+// Copia para um usuario temporario primeiro: se faltar memoria, este usuario nao muda.
+Usuario& Usuario::operator=(const IUsuario& outro){
+    Usuario copia(outro.id(), outro.details());
+    return *this = copia;
+}
 
 int Usuario::id() const{ 
     return id_; 
@@ -34,9 +40,9 @@ int Usuario::sectionId() const{
     return dados_.sectionId();
 }
 
-Sessao::Sessao(const Usuario& usuario) : usuario_(&usuario){}
+Sessao::Sessao(const IUsuario& usuario) : usuario_(&usuario){}
 
-Sessao::Sessao(const Sessao& outro) : usuario_(outro.usuario_){}
+Sessao::Sessao(const Sessao& outro) : ISessao(outro), usuario_(outro.usuario_){}
 
 Sessao& Sessao::operator=(const Sessao& outro){
     if (this != &outro) usuario_ = outro.usuario_;
@@ -45,6 +51,6 @@ Sessao& Sessao::operator=(const Sessao& outro){
 
 Sessao::~Sessao(){}
 
-const Usuario& Sessao::user() const{ 
+const IUsuario& Sessao::user() const{ 
     return *usuario_; 
 }

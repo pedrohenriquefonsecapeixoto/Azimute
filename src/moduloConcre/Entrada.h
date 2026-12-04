@@ -3,13 +3,18 @@
 #include <string>
 #include <ctime>
 #include "Data.h"
+#include "../../include/IDadosUsuario.h"
+#include "../../include/IDadosAtividade.h"
+#include "../../include/IFiltroAtividade.h"
+#include "../../include/IFiltroHistorico.h"
+#include "../../include/IFiltroAlerta.h"
 using namespace std;
 
 /**
  * @brief Dados de cadastro de um usuario (nome, nascimento, vinculo, papel e secao).
  * Objeto de valor usado como entrada para criar um Usuario.
  */
-class DadosUsuario {
+class DadosUsuario : public IDadosUsuario {
 public:
     /** @brief Cria dados de usuario vazio, com idSecao igual a 0. */
     DadosUsuario();
@@ -22,7 +27,7 @@ public:
      * @param papel Papel do usuario no sistema (ex.: "Chefe Escotista" ou "Jovem").
      * @param idSecao Identificador da secao do usuario (0 = sem secao).
      */
-    DadosUsuario(const string& nome, const Data& nascimento, const string& vinculo,
+    DadosUsuario(const string& nome, const IData& nascimento, const string& vinculo,
                  const string& papel, int idSecao = 0);
 
     /**
@@ -32,6 +37,12 @@ public:
     DadosUsuario(const DadosUsuario& outro);
 
     /**
+     * @brief Cria os dados copiando-os de qualquer IDadosUsuario.
+     * @param outro Dados (interface) que serão copiados.
+     */
+    explicit DadosUsuario(const IDadosUsuario& outro);
+
+    /**
      * @brief Operador de atribuicao.
      * @param outro Objeto DadosUsuario cujo conteudo sera copiado.
      * @return Referencia para o proprio objeto.
@@ -39,37 +50,37 @@ public:
     DadosUsuario& operator=(const DadosUsuario& outro);
 
     /** @brief Destrutor. */    
-    ~DadosUsuario();
+    virtual ~DadosUsuario();
 
     /**
      * @brief Obtem o nome do usuario.
      * @return Nome do usuario.
      */
-    string name() const;
+    string name() const override;
 
     /**
      * @brief Obtem a data de nascimento do usuario.
      * @return Data de nascimento.
      */
-    Data birth() const;
+    const Data& birth() const override;
 
     /**
      * @brief Obtem o vinculo do usuario com o grupo.
      * @return Vinculo do usuario.
      */    
-    string bond() const;
+    string bond() const override;
 
     /**
      * @brief Obtem o papel do usuario no sistema.
      * @return Papel do usuario (ex.: "Chefe Escotista" ou "Jovem").
      */    
-    string role() const;
+    string role() const override;
 
     /**
      * @brief Obtem o identificador da secao do usuario.
      * @return Id da secao (0 = sem secao).
      */
-    int sectionId() const;
+    int sectionId() const override;
 
 private:
     string nome_;
@@ -84,7 +95,7 @@ private:
  * @brief Dados de uma atividade (titulo, data, horario, local, tipo, ramo e descricao).
  * Objeto de valor usado como entrada para registrar uma Atividade.
  */
-class DadosAtividade {
+class DadosAtividade : public IDadosAtividade {
 public:
     /** @brief Cria dados de atividade vazios. */
     DadosAtividade();
@@ -99,7 +110,7 @@ public:
      * @param ramo Ramo escoteiro ao qual a atividade se destina.
      * @param descricao Descricao da atividade (opcional).
      */    
-    DadosAtividade(const string& titulo, const Data& data, const string& horario,
+    DadosAtividade(const string& titulo, const IData& data, const string& horario,
                    const string& local, const string& tipo, const string& ramo,
                    const string& descricao = "");
 
@@ -110,6 +121,12 @@ public:
     DadosAtividade(const DadosAtividade& outro);
 
     /**
+     * @brief Cria os dados copiando-os de qualquer IDadosAtividade.
+     * @param outro Dados (interface) que serão copiados.
+     */
+    explicit DadosAtividade(const IDadosAtividade& outro);
+
+    /**
      * @brief Operador de atribuicao.
      * @param outro Objeto DadosAtividade cujo conteudo sera copiado.
      * @return Referencia para o proprio objeto (*this).
@@ -117,31 +134,31 @@ public:
     DadosAtividade& operator=(const DadosAtividade& outro);
 
     /** @brief Destrutor. */
-    ~DadosAtividade();
+    virtual ~DadosAtividade();
 
     /**
      * @brief Obtem o titulo da atividade.
      * @return Titulo da atividade.
      */
-    string title() const;
+    string title() const override;
 
     /**
      * @brief Obtem a data da atividade.
      * @return Data da atividade.
      */
-    Data date() const;
+    const Data& date() const override;
 
     /**
      * @brief Obtem o horario de inicio da atividade.
      * @return Horario de inicio.
      */
-    string startTime() const;
+    string startTime() const override;
     
     /**
      * @brief Verifica se o horario de inicio esta no formato valido.
      * @return true se o horario e valido, false caso contrario.
      */
-    bool validStartTime() const;
+    bool validStartTime() const override;
 
     /**
      * @brief Calcula o instante de termino da atividade a partir da duracao.
@@ -149,33 +166,33 @@ public:
      * @param fim Parametro que recebe o instante de termino.
      * @return true se a data e o horario sao validos e o termino foi calculado, false caso contrario.
      */    
-    bool endTime(int duracaoMin, time_t& fim) const;
+    bool endTime(int duracaoMin, time_t& fim) const override;
 
 
     /**
      * @brief Obtem o local da atividade.
      * @return Local da atividade.
      */    
-    string place() const;
+    string place() const override;
 
     /**
      * @brief Obtem o ramo escoteiro da atividade.
      * @return Ramo da atividade.
      */    
-    string type() const;
+    string type() const override;
 
 
     /**
      * @brief Obtem a descricao da atividade.
      * @return Descricao da atividade (pode ser vazia).
      */    
-    string branch() const;
+    string branch() const override;
 
     /**
      * @brief Obtem a descricao da atividade.
      * @return Descricao da atividade (pode ser vazia).
      */    
-    string description() const;
+    string description() const override;
 
 private:
     string titulo_;
@@ -188,7 +205,7 @@ private:
  * Usado em ServicoAtividades::query.
  * idSecao igual a 0 significa "sem secao especifica".
  */
-class FiltroAtividade {
+class FiltroAtividade : public IFiltroAtividade {
 public:
     /**
      * @brief Cria um filtro de atividades.
@@ -197,7 +214,7 @@ public:
      * @param situacao Situacao da atividade.
      * @param idSecao Identificador da secao.
      */
-    explicit FiltroAtividade(const Data& inicio = Data(), const Data& fim = Data(),
+    explicit FiltroAtividade(const IData& inicio = Data(), const IData& fim = Data(),
                              const string& situacao = "", int idSecao = 0);
 
     /**
@@ -214,31 +231,31 @@ public:
     FiltroAtividade& operator=(const FiltroAtividade& outro);
 
     /** @brief Destrutor. */    
-    ~FiltroAtividade();
+    virtual ~FiltroAtividade();
 
     /**
      * @brief Obtem a data inicial do periodo.
      * @return Data inicial.
      */    
-    Data start() const;
+    const Data& start() const override;
 
     /**
      * @brief Obtem a data final do periodo.
      * @return Data final.
      */    
-    Data end() const;
+    const Data& end() const override;
 
     /**
      * @brief Obtem a situacao buscada.
      * @return Situacao da atividade.
      */    
-    string status() const;
+    string status() const override;
 
     /**
      * @brief Obtem o identificador da secao buscada.
      * @return Id da secao.
      */    
-    int sectionId() const;
+    int sectionId() const override;
 
 private:
     Data inicio_, fim_;
@@ -251,7 +268,7 @@ private:
  * @brief Criterios de busca do historico de presenca (periodo, integrante e secao).
  * idIntegrante igual a 0 significa o proprio usuario (ou a secao inteira, se idSecao != 0).
  */
-class FiltroHistorico {
+class FiltroHistorico : public IFiltroHistorico {
 public:
     /**
      * @brief Cria um filtro de historico.
@@ -260,7 +277,7 @@ public:
      * @param idIntegrante Identificador do integrante.
      * @param idSecao Identificador da secao.
      */
-    explicit FiltroHistorico(const Data& inicio = Data(), const Data& fim = Data(),
+    explicit FiltroHistorico(const IData& inicio = Data(), const IData& fim = Data(),
                              int idIntegrante = 0, int idSecao = 0);
 
      /**
@@ -277,31 +294,31 @@ public:
     FiltroHistorico& operator=(const FiltroHistorico& outro);
 
     /** @brief Destrutor. */    
-    ~FiltroHistorico();
+    virtual ~FiltroHistorico();
 
     /**
      * @brief Obtem a data inicial do periodo.
      * @return Data inicial.
      */    
-    Data start() const;
+    const Data& start() const override;
 
     /**
      * @brief Obtem a data final do periodo.
      * @return Data final.
      */    
-    Data end() const;
+    const Data& end() const override;
     
     /**
      * @brief Obtem o identificador do integrante buscado.
      * @return Id do integrante.
      */    
-    int memberId() const;
+    int memberId() const override;
 
     /**
      * @brief Obtem o identificador da secao buscada.
      * @return Id da secao (0 = sem secao).
      */
-    int sectionId() const;
+    int sectionId() const override;
 
 private:
     Data inicio_, fim_;
@@ -312,7 +329,7 @@ private:
  * @brief Filtro de alertas, sem criterios.
  * A Sessao ja delimita os alertas do usuario.
  */
-class FiltroAlerta {
+class FiltroAlerta : public IFiltroAlerta {
 public:
     /** @brief Cria um filtro de alertas. */
     FiltroAlerta();
@@ -331,7 +348,7 @@ public:
     FiltroAlerta& operator=(const FiltroAlerta&);
  
     /** @brief Destrutor. */    
-    ~FiltroAlerta();
+    virtual ~FiltroAlerta();
 };
 
 #endif // AZIMUTE_SRC_MODULOCONCRE_ENTRADA_H

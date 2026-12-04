@@ -2,7 +2,7 @@
 using namespace std;
 
 Atividade::Atividade() : id_(0), idSecao_(0){}
-Atividade::Atividade(int id, const DadosAtividade& dados, int idSecao, const string& situacao)
+Atividade::Atividade(int id, const IDadosAtividade& dados, int idSecao, const string& situacao)
     : id_(id), dados_(dados), idSecao_(idSecao), situacao_(situacao){}
 Atividade::Atividade(const Atividade& outro)
     : id_(outro.id_), dados_(outro.dados_), idSecao_(outro.idSecao_), situacao_(outro.situacao_),
@@ -39,6 +39,13 @@ void Atividade::enroll(int idIntegrante){
     integrantes_.push_back(idIntegrante); 
 }
 
+// Copia tudo para uma atividade temporaria primeiro: se faltar memoria, esta atividade nao muda.
+Atividade& Atividade::operator=(const IAtividade& outro){
+    Atividade copia(outro.id(), outro.details(), outro.sectionId(), outro.status());
+    copia.integrantes_ = outro.members();
+    return *this = copia;
+}
+
 string Atividade::status() const{ 
     return situacao_; 
 }
@@ -47,8 +54,12 @@ Participacao::Participacao(int idIntegrante, const string& situacao)
     : idAtividade_(0), idIntegrante_(idIntegrante), situacao_(situacao), registradoEm_(0) {}
 
 Participacao::Participacao(const Participacao& outro)
-    : idAtividade_(outro.idAtividade_), idIntegrante_(outro.idIntegrante_),
+    : IParticipacao(outro), idAtividade_(outro.idAtividade_), idIntegrante_(outro.idIntegrante_),
       situacao_(outro.situacao_), registradoEm_(outro.registradoEm_){}
+
+Participacao::Participacao(const IParticipacao& outro)
+    : idAtividade_(outro.activityId()), idIntegrante_(outro.memberId()),
+      situacao_(outro.status()), registradoEm_(outro.recordedAt()){}
 
 Participacao& Participacao::operator=(const Participacao& outro){
     if (this != &outro) {
@@ -88,7 +99,7 @@ Justificativa::Justificativa(int id, int idIntegrante, int idAtividade, int idSe
       idSecao_(idSecao), estado_(estado) {}
 
 Justificativa::Justificativa(const Justificativa& outro)
-    : id_(outro.id_), idIntegrante_(outro.idIntegrante_), idAtividade_(outro.idAtividade_),
+    : IJustificativa(outro), id_(outro.id_), idIntegrante_(outro.idIntegrante_), idAtividade_(outro.idAtividade_),
       idSecao_(outro.idSecao_), estado_(outro.estado_) {}
 
 Justificativa& Justificativa::operator=(const Justificativa& outro) {
@@ -108,6 +119,14 @@ int Justificativa::id() const{
     return id_; 
 }
 
+int Justificativa::memberId() const{ 
+    return idIntegrante_; 
+}
+
+int Justificativa::activityId() const{ 
+    return idAtividade_; 
+}
+
 int Justificativa::sectionId() const{ 
     return idSecao_; 
 }
@@ -123,7 +142,7 @@ void Justificativa::setStatus(const string& estado){
 Alerta::Alerta(int idDestinatario, int idJustificativa)
     : idDest_(idDestinatario), idJust_(idJustificativa){}
 
-Alerta::Alerta(const Alerta& outro) : idDest_(outro.idDest_), idJust_(outro.idJust_) {}
+Alerta::Alerta(const Alerta& outro) : IAlerta(outro), idDest_(outro.idDest_), idJust_(outro.idJust_) {}
 
 Alerta& Alerta::operator=(const Alerta& outro){
     if (this != &outro) {
@@ -142,3 +161,4 @@ int Alerta::recipientId() const {
 int Alerta::justificationId() const{ 
     return idJust_; 
 }
+
