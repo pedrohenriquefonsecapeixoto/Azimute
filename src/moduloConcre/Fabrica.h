@@ -13,6 +13,9 @@
  */
 class Fabrica : public IFabrica {
 public:
+    /** @brief Obtém a instância concreta usada pela fábrica pública. */
+    static IFabrica& createFabrica();
+
     /** @brief Cria uma fábrica sem objetos. */
     Fabrica();
     /** @brief Destrói a fábrica e todos os objetos que ela criou. */

@@ -1,5 +1,5 @@
 #include "ServicoUsuarios.h"
-#include "../../include/Regra.h"
+#include "../../include/IRegra.h"
 #include "Entidades.h"
 #include "Usuario.h"
 
@@ -32,6 +32,6 @@ bool ServicoUsuarios::registrar(const IDadosUsuario& dados, IUsuario& usuario, i
     return true;
 }
 
-void ServicoUsuarios::add(const Regra<IDadosUsuario>& regra) { 
+void ServicoUsuarios::add(const IRegra<IDadosUsuario>& regra) { 
     regras_.push_back(&regra); 
 }

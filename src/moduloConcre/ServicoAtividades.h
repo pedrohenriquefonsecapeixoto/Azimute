@@ -55,7 +55,7 @@ public:
      * @brief Adiciona uma regra de validacao para o registro de atividades.
      * @param regra Regra a ser aplicada em registrar().
      */    
-    void add(const Regra<IDadosAtividade>& regra) override;
+    void add(const IRegra<IDadosAtividade>& regra) override;
 private:
     IRepositorio& repositorio;
     bool queryInto(const IFiltroAtividade& filtro, IColecao<IAtividade>& resultado, int idSessao);
@@ -69,6 +69,6 @@ private:
      * @return Referencia para o proprio objeto.
      */    
     ServicoAtividades& operator=(const ServicoAtividades&);
-    vector<const Regra<IDadosAtividade>*> regras_;
+    vector<const IRegra<IDadosAtividade>*> regras_;
 };
 #endif 

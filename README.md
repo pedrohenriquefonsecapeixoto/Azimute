@@ -54,13 +54,13 @@ A API está descrita no documento "Azimute – Projeto da API". O login e o cada
 - **Interfaces.** As assinaturas públicas recebem interfaces, por exemplo `IColecao<IUsuario>&`. A implementação `Colecao<IUsuario, Usuario>` guarda cópias por valor, então o resultado não depende da vida dos objetos no repositório. O cadastro continua a preencher o objeto de saída; não é preciso chamar `assign`.
 - **Fábrica.** O menu não constrói objetos concretos: pede tudo à fábrica única `IFabrica` (`include/IFabrica.h`), implementada por `Fabrica` (`src/moduloConcre/Fabrica.h`). Cada `create...` devolve uma referência à interface do objeto; a fábrica é dona dos objetos e os destrói junto com ela.
 - **Repositório.** Os três serviços recebem um `IRepositorio&` no construtor, e o repositório deve viver mais que os serviços. Os dados ficam em memória, no `Repositorio` (singleton), e os ids novos começam em 100. O método `addParticipation` recebe um lote para que o repositório possa garantir a gravação integral.
-- **Regras do cliente.** Regras próprias de uma unidade escoteira (`Regra<T>`) podem ser plugadas com `servico.add(regra)`, sem mexer no framework.
+- **Regras do cliente.** Regras próprias de uma unidade escoteira (`IRegra<T>`) podem ser plugadas com `servico.add(regra)`, sem mexer no framework.
 
 ## Estrutura do projeto
 
 | Pasta ou arquivo | Conteúdo |
 | --- | --- |
-| `include/` | **Contratos públicos**: framework (`IColecao<T>`, `IIterador<T>`, `Regra<T>`, `IConsulta<T, F>` e seu alias `Consulta<T, F>`), serviços (`IServico`, `IServicoUsuarios`, `IServicoAtividades`, `IServicoPresenca`), dados e entidades (`IData`, `ISessao`, `IUsuario`, `IAtividade`, `IParticipacao`, `IAlerta`, `IJustificativa`, `IDados*`, `IFiltro*`), `IFabrica` e `IRepositorio`. |
+| `include/` | **Contratos públicos**: framework (`IColecao<T>`, `IIterador<T>`, `IRegra<T>`, `IConsulta<T, F>`), serviços (`IServico`, `IServicoUsuarios`, `IServicoAtividades`, `IServicoPresenca`), dados e entidades (`IData`, `ISessao`, `IUsuario`, `IAtividade`, `IParticipacao`, `IAlerta`, `IJustificativa`, `IDados*`, `IFiltro*`), `IFabrica` e `IRepositorio`. |
 | `src/main.cpp` | Ponto de entrada: chama `menu()`. |
 | `src/moduloConcre/` | **Só classes concretas**, cada uma implementando a sua interface: `Colecao<T>`/`Iterador<T>`, serviços (`ServicoUsuarios`, `ServicoAtividades`, `ServicoPresenca`), `Servico` (base concreta das sessões), `Sessao`/`Usuario`, entidades (`Atividade`, `Participacao`, `Justificativa`, `Alerta`), `Data`, `Fabrica`, `Repositorio` e o menu de console. |
 | `test/unit/` | Testes unitários, com o seu próprio `main.cpp`. |

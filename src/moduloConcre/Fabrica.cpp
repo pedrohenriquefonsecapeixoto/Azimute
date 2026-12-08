@@ -25,6 +25,15 @@ void apagarTodos(std::vector<T*>& v) {
 
 Fabrica::Fabrica() {}
 
+IFabrica& Fabrica::createFabrica() {
+    static Fabrica fabrica;
+    return fabrica;
+}
+
+IFabrica& IFabrica::createFabrica() {
+    return Fabrica::createFabrica();
+}
+
 // Apaga primeiro quem depende de outros objetos (servicos, iteradores, sessoes, colecoes...) e por ultimo os dados.
 Fabrica::~Fabrica() {
     apagarTodos(servicosUsuarios_);

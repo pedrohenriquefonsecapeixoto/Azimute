@@ -2,7 +2,7 @@
 #define ISERVICOATIVIDADES_H
 #include "IServico.h"
 #include "IConsulta.h"
-#include "Regra.h"
+#include "IRegra.h"
 #include "IAtividade.h"
 #include "IDadosAtividade.h"
 #include "IFiltroAtividade.h"
@@ -32,7 +32,7 @@ public:
      * @param regra Regra aplicada em registrar() (deve continuar existindo enquanto for usada).
      * @throw std::bad_alloc Se faltar memória.
      */
-    virtual void add(const Regra<IDadosAtividade>& regra) = 0;
+    virtual void add(const IRegra<IDadosAtividade>& regra) = 0;
 };
 
 #endif

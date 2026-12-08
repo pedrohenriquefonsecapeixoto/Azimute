@@ -1,5 +1,5 @@
 #include "ServicoAtividades.h"
-#include "../../include/Regra.h"
+#include "../../include/IRegra.h"
 #include "Colecao.h"
 #include "Entidades.h"
 #include "Usuario.h"
@@ -32,7 +32,7 @@ bool ServicoAtividades::registrar(const IDadosAtividade& dados, IAtividade& ativ
 }
 
 
-void ServicoAtividades::add(const Regra<IDadosAtividade>& regra) { 
+void ServicoAtividades::add(const IRegra<IDadosAtividade>& regra) { 
     regras_.push_back(&regra); 
 }
 

@@ -1,8 +1,8 @@
 #include "moduloConcre/Menu.h"
-#include "moduloConcre/Fabrica.h"
+#include "../include/IFabrica.h"
 
 int main() {
-    Fabrica fabrica;
+    IFabrica& fabrica = IFabrica::createFabrica();
     menu(fabrica);
     return 0;
 }

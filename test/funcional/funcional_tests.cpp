@@ -1,8 +1,7 @@
 #include "funcional_tests.h"
 #include <iostream>
-#include "../../include/Regra.h"
+#include "../../include/IRegra.h"
 #include "../../include/IFabrica.h"
-#include "../../src/moduloConcre/Fabrica.h"
 #include <string>
 #include <new>
 #include <ctime>
@@ -11,9 +10,8 @@
 #include <cassert>
 using namespace std;
 
-// Unico ponto dos testes que conhece a fabrica concreta; todo o resto cria objetos pela interface IFabrica.
-static Fabrica fabricaConcreta;
-static IFabrica& fabrica = fabricaConcreta;
+// Os testes funcionais conhecem somente a interface; a criação é delegada pela própria IFabrica.
+static IFabrica& fabrica = IFabrica::createFabrica();
 
 
 /**
@@ -265,7 +263,7 @@ static void testAtvSessaoNaoChefe() {
  * @brief Regra do cliente usada no teste: recusa atividades do tipo "Acampamento".
  * Atributos: nenhum.
  */
-class RegraSemAcampamento : public Regra<IDadosAtividade> {
+class RegraSemAcampamento : public IRegra<IDadosAtividade> {
 public:
     /**
      * @brief Decide se os dados de uma atividade são aceitos pela regra.

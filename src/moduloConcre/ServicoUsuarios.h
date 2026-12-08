@@ -43,14 +43,14 @@ public:
      * @param regra Regra de validação dos dados; deve permanecer válida enquanto for utilizada pelo serviço.
      * @throws std::bad_alloc Se faltar memória para armazenar a referência à regra.
      */
-    void add(const Regra<IDadosUsuario>& regra) override;
+    void add(const IRegra<IDadosUsuario>& regra) override;
 
 private:
     IRepositorio& repositorio;
     // Copia proibida: o servico controla sua propria lista de sessoes.
     ServicoUsuarios(const ServicoUsuarios&);
     ServicoUsuarios& operator=(const ServicoUsuarios&);
-    vector<const Regra<IDadosUsuario>*> regras_;
+    vector<const IRegra<IDadosUsuario>*> regras_;
 };
 
 #endif 

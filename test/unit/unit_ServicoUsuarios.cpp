@@ -43,7 +43,7 @@ void unit_ServicoUsuarios_add(void) {
     ServicoUsuarios servico{Repositorio::instance()};
     int id = servico.add(sessao);
     Usuario saida;
-    struct RegraDoTeste : Regra<IDadosUsuario> {
+    struct RegraDoTeste : IRegra<IDadosUsuario> {
         mutable int chamadas = 0;
         bool allows(const IDadosUsuario&) const override { ++chamadas; return false; }
     } regra;
@@ -60,7 +60,7 @@ void unit_ServicoUsuarios_add_interface(void) {
     ServicoUsuarios servico{Repositorio::instance()};
     int id = servico.add(sessao);
     Usuario saida;
-    struct RegraDoTeste : Regra<IDadosUsuario> {
+    struct RegraDoTeste : IRegra<IDadosUsuario> {
         mutable int chamadas = 0;
         bool allows(const IDadosUsuario&) const override { ++chamadas; return false; }
     } regra;

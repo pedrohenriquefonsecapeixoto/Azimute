@@ -30,6 +30,9 @@
  */
 class IFabrica {
 public:
+    /** @brief Obtém a fábrica concreta por meio deste contrato, sem expor sua classe ao cliente. */
+    static IFabrica& createFabrica();
+
     /** @brief Permite destruir uma fábrica derivada pelo tipo base. */
     virtual ~IFabrica() {}
 
