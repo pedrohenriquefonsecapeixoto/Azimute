@@ -6,13 +6,21 @@ Sistema de Gestão da Participação em Atividades da Unidade Escoteira Local (U
 
 O Azimute é um projeto de aplicativo móvel voltado à organização das atividades e ao acompanhamento da participação dos integrantes de uma Unidade Escoteira Local, também denominada Grupo Escoteiro.
 
+Hoje o repositório contém a **camada de lógica de negócio** (uma API em C++ puro, sem dependência de bibliotecas gráficas) e a **camada de aplicação**, um menu de console que simula os três atores do sistema. A interface gráfica será construída sobre essa mesma API.
 
-## Objetivo
+### Objetivo
 
 Aumentar o engajamento dos integrantes nas reuniões, atividades e eventos da UEL e reduzir o tempo gasto pelas lideranças com o registro e a consulta de frequência.
 
+### Quem usa o sistema
 
-## Serviços previstos
+| Ator | O que faz |
+| --- | --- |
+| Jovem | Consulta o próprio histórico de participação e o próprio percentual de frequência. |
+| Chefe Escotista | Cadastra e consulta atividades, lista os integrantes, registra presença, ausência ou atraso, consulta o histórico da própria seção e acompanha os alertas de justificativa pendente. |
+| Dirigente da UEL | Cadastra usuários e consulta o histórico de qualquer Jovem. |
+
+### Serviços previstos para o produto completo
 
 | Serviço | Funcionalidades |
 | --- | --- |
@@ -25,10 +33,11 @@ Aumentar o engajamento dos integrantes nas reuniões, atividades e eventos da UE
 | Usuários | Cadastro e manutenção dos dados dos integrantes da UEL. |
 | Manutenção | Backup e restauração dos dados pelo Administrador. |
 
+## API da lógica de negócio
 
-## API da lógica de negócio (Sprint 2)
+A API está descrita no documento "Azimute – Projeto da API". O login e o cadastro de conta ficam para o final do projeto; por isso a API não tem serviço de autenticação e identifica quem pede pela sessão (`idSessao`).
 
-Esta sprint implementa em C++ a API descrita no documento "Azimute – Projeto da API (Sprint 2)". O login e o cadastro de conta ficam para o final do projeto; por isso a API não tem serviço de autenticação e identifica quem pede pela sessão (`idSessao`).
+### Serviços implementados
 
 | Serviço | Operações | Quem usa |
 | --- | --- | --- |
@@ -38,73 +47,67 @@ Esta sprint implementa em C++ a API descrita no documento "Azimute – Projeto d
 | `ServicoPresenca` | `query(FiltroHistorico)`, `attendancePercentage` | Jovem (só o próprio), Chefe (a própria seção), Dirigente (qualquer Jovem) |
 | `ServicoPresenca` | `generatePendingAlerts`, `query(FiltroAlerta)` | Sistema (rotina interna) e Chefe |
 
-Como usar, em resumo:
-- A aplicação cria uma `Sessao` para o `Usuario` e chama `servico.add(sessao)`, que devolve o `idSessao`.
-- Cada operação recebe o `idSessao`. O próprio serviço descobre o papel e a seção de quem pede e aplica as regras de acesso.
-- Há um só contrato de consulta: `query(filtro, resultado, idSessao)` e `listMembers(idAtividade, resultado, idSessao)` recebem uma coleção do chamador. Retornam `false` se o acesso for recusado, sem mexer na saída. Em uma consulta aceita, os itens encontrados são acrescentados.
-- As assinaturas públicas recebem interfaces, por exemplo `IColecao<IUsuario>&`. A implementação `Colecao<IUsuario, Usuario>` guarda cópias por valor. O resultado não depende da vida dos objetos no repositório. O cadastro continua a preencher o objeto de saída; não é preciso chamar `assign`.
-- Na Sprint 6, menu e testes ainda constroem objetos concretos. Os testes funcionais chamam os serviços pelas interfaces. A criação por fábrica fica para a Sprint 7. Os três serviços recebem um `IRepositorio&` no construtor; o repositório deve viver mais que os serviços. O método existente `addParticipation` recebe um lote para que o repositório possa garantir a gravação integral.
-- Regras do cliente (`Regra<T>`) podem ser plugadas com `servico.add(regra)`, sem mexer no framework.
-- Os dados ficam em memória, no `Repositorio` (singleton). Os ids novos começam em 100.
+### Como a API funciona
 
+- **Sessão.** A aplicação cria uma `Sessao` para o `Usuario` e chama `servico.add(sessao)`, que devolve o `idSessao`. Cada operação recebe esse `idSessao`; o próprio serviço descobre o papel e a seção de quem pede e aplica as regras de acesso.
+- **Consultas.** Há um só contrato de consulta: `query(filtro, resultado, idSessao)` e `listMembers(idAtividade, resultado, idSessao)` recebem uma coleção do chamador. Retornam `false` se o acesso for recusado, sem mexer na saída. Em uma consulta aceita, os itens encontrados são acrescentados à coleção.
+- **Interfaces.** As assinaturas públicas recebem interfaces, por exemplo `IColecao<IUsuario>&`. A implementação `Colecao<IUsuario, Usuario>` guarda cópias por valor, então o resultado não depende da vida dos objetos no repositório. O cadastro continua a preencher o objeto de saída; não é preciso chamar `assign`.
+- **Fábrica.** O menu não constrói objetos concretos: pede tudo à fábrica única `IFabrica` (`include/IFabrica.h`), implementada por `Fabrica` (`src/moduloConcre/Fabrica.h`). Cada `create...` devolve uma referência à interface do objeto; a fábrica é dona dos objetos e os destrói junto com ela.
+- **Repositório.** Os três serviços recebem um `IRepositorio&` no construtor, e o repositório deve viver mais que os serviços. Os dados ficam em memória, no `Repositorio` (singleton), e os ids novos começam em 100. O método `addParticipation` recebe um lote para que o repositório possa garantir a gravação integral.
+- **Regras do cliente.** Regras próprias de uma unidade escoteira (`Regra<T>`) podem ser plugadas com `servico.add(regra)`, sem mexer no framework.
 
 ## Estrutura do projeto
 
 | Pasta ou arquivo | Conteúdo |
 | --- | --- |
-| `include/` | **Contratos públicos**: framework (`IColecao<T>`, `IIterador<T>`, `Regra<T>`, `IConsulta<T, F>` e seu alias `Consulta<T, F>`), serviços (`IServico`, `IServicoUsuarios`, `IServicoAtividades`, `IServicoPresenca`), dados e entidades (`IData`, `ISessao`, `IUsuario`, `IAtividade`, `IParticipacao`, `IAlerta`, `IJustificativa`, `IDados*`, `IFiltro*`) e `IRepositorio`. |
+| `include/` | **Contratos públicos**: framework (`IColecao<T>`, `IIterador<T>`, `Regra<T>`, `IConsulta<T, F>` e seu alias `Consulta<T, F>`), serviços (`IServico`, `IServicoUsuarios`, `IServicoAtividades`, `IServicoPresenca`), dados e entidades (`IData`, `ISessao`, `IUsuario`, `IAtividade`, `IParticipacao`, `IAlerta`, `IJustificativa`, `IDados*`, `IFiltro*`), `IFabrica` e `IRepositorio`. |
 | `src/main.cpp` | Ponto de entrada: chama `menu()`. |
-| `src/moduloConcre/` | **Só classes concretas**, cada uma implementando a sua interface: `Colecao<T>`/`Iterador<T>`, serviços (`ServicoUsuarios`, `ServicoAtividades`, `ServicoPresenca`), `Servico` (base concreta das sessões), `Sessao`/`Usuario`, entidades (`Atividade`, `Participacao`, `Justificativa`, `Alerta`), `Data`, `Repositorio` e o menu de console. |
-| `test/unit/` | Um par `unit_Classe.h`/`.cpp` por classe concreta e o terceiro `main.cpp` para executar os unitários. |
-| `test/funcional/` | Testes funcionais, feitos com `assert`. |
+| `src/moduloConcre/` | **Só classes concretas**, cada uma implementando a sua interface: `Colecao<T>`/`Iterador<T>`, serviços (`ServicoUsuarios`, `ServicoAtividades`, `ServicoPresenca`), `Servico` (base concreta das sessões), `Sessao`/`Usuario`, entidades (`Atividade`, `Participacao`, `Justificativa`, `Alerta`), `Data`, `Fabrica`, `Repositorio` e o menu de console. |
+| `test/unit/` | Testes unitários, com o seu próprio `main.cpp`. |
+| `test/funcional/` | Testes funcionais, com o seu próprio `main.cpp`. |
 | `bin/` | Executáveis gerados (não vão para o repositório). |
 | `.gitlab-ci.yml` | Pipeline que compila com `-Werror` e roda os testes. |
 
-
 ## Como compilar e executar
 
-Requisitos: `g++` com suporte a C++14 e `make`.
+Requisitos: `g++` com suporte a C++14 e `make`. No Windows, use o MinGW e o comando `mingw32-make` no lugar de `make`; os executáveis em `bin/` recebem a extensão `.exe`.
+
+Execute os comandos a partir da pasta onde está o `Makefile`.
+
+### Build em um só executável
+
+Compila a lógica de negócio e o menu juntos, em um único programa.
 
 | Comando | O que faz |
 | --- | --- |
 | `make build` | Compila a aplicação em `bin/azimute`. |
 | `make run` | Compila e executa a aplicação (menu de console com os três atores). |
 | `make run_func` | Compila e roda os testes funcionais. |
-| `make run_unit` | Compila e roda apenas os unitários, em `bin/teste_unitario`. |
-| `make all test` | Compila produto e os dois executáveis de teste; roda ambas as suítes. |
+| `make run_unit` | Compila e roda os testes unitários, em `bin/teste_unitario`. |
+| `make all test` | Compila o produto e os dois executáveis de teste; roda as duas suítes. |
 | `make clean` | Remove os executáveis gerados. |
 
+### Build em camadas (DLLs)
 
-## Testes unitários — Sprint 6
+Separa a **lógica de negócio** (`negocio.dll`) da **camada de aplicação**, o Menu (`aplicacao.dll`). O executável e os testes passam a usar essas bibliotecas em vez de compilar tudo junto.
 
-No PowerShell, dentro da pasta do Makefile, execute `mingw32-make run_unit` para os unitários ou `mingw32-make all test` para a validação completa. Os três `main.cpp` são compilados **separadamente**: um em `src/`, um em `test/funcional/` e um em `test/unit/`. No Windows os executáveis em `bin/` recebem a extensão `.exe`.
-
-- **Por classe:** em `test/unit/`, por exemplo, `unit_Data.h` declara `unit_Data_valid(void)` e `unit_Data.cpp` testa datas válidas, anos bissextos e datas impossíveis. O método de execução da classe é `run_unit_test_Data(void)`.
-- **Por método:** operadores de atribuição também têm funções próprias. Construtores e destrutores são usados no preparo e encerramento dos casos, sem testes dedicados. Sobrecargas recebem um sufixo que identifica a operação ou interface. A lógica privada é exercitada pela operação pública que a utiliza; não é preciso expor métodos privados no produto.
-- **Funções globais:** a API original não expõe funções globais. Os arquivos `unit_tests.h/.cpp` mantêm o executor `run_unit_test_globals()` previsto no enunciado, vazio e sem contabilizar testes. O menu é parte da aplicação. A coleção é testada pelas operações públicas, como `add()` e `set()`, em `unit_Colecao.cpp`.
-- **Execução:** o `main.cpp` de `test/unit/` inclui os cabeçalhos e chama explicitamente os 19 executores de classe e `run_unit_test_globals()`. O nome no singular segue o texto do enunciado. Cada grupo de classe imprime seu nome; qualquer `assert` que falhe interrompe a execução. O retorno normal da `main` é `0` (sucesso para o Make e para a CI).
-- **Separação:** os contratos permanecem em `include/`, as implementações em `src/moduloConcre/`. A suíte usa tanto os serviços concretos quanto suas interfaces; não há fábrica nem dependência de um framework externo de testes.
-
-## Testes funcionais
-
-Os testes funcionais seguem os casos de uso do documento da API (cenários CT-01 e CT-02 de cada um e as alternativas dos fluxos) e usam `assert`. Se todos passarem, o programa termina com `FUNCIONAL: OK`. Se algum falhar, o programa aborta e o `assert` informa arquivo, linha, função e a mensagem do critério.
-
-Regras de escrita dos testes:
-- Chamada que altera estado (`registrar`, `record`, `remove`, `generatePendingAlerts`, `recordingTime`, `attendancePercentage`, `next` do iterador) é guardada em variável antes do `assert`. Dentro do `assert` ficam só leituras puras.
-- Cada condição tem o seu `assert`, no formato `assert(condicao && "mensagem")`.
-- Além do retorno (`true`/`false`), o teste confere o efeito no `Repositorio`: o que foi gravado, ou que nada foi criado.
-- O arquivo faz `#undef NDEBUG` antes de incluir `<cassert>`, para que compilar com `-DNDEBUG` não desligue os testes.
-
-Os testes estão organizados por caso de uso, na mesma ordem das issues:
-
-| Caso de uso | Issue |
+| Comando | O que faz |
 | --- | --- |
-| Cadastrar usuário | #3 |
-| Cadastrar atividade/evento | #4 |
-| Consultar atividade/evento | #5 |
-| Registrar presença, ausência ou atraso | #6 |
-| Consultar histórico de participação | #7 |
-| Alertar sobre justificativa pendente | #8 |
+| `mingw32-make dll_negocio` | Gera só a `negocio.dll` (a lógica de negócio). |
+| `mingw32-make dll_app` | Gera só a `aplicacao.dll` (o Menu). |
+| `mingw32-make exe_camadas` | Gera as 2 DLLs e o `azimute.exe`. |
+| `mingw32-make unit_camadas` | Gera a `negocio.dll` e o `teste_unitario.exe`. |
+| `mingw32-make func_camadas` | Gera a `negocio.dll` e o `teste_funcional.exe`. |
+| `mingw32-make camadas` | Gera tudo: as 2 DLLs, o `azimute.exe` e os 2 testes. |
+
+Os testes só dependem da `negocio.dll`, pois não usam o Menu.
+
+## Como usar
+
+1. Compile e execute com `make run` (ou gere o `azimute.exe` com `mingw32-make exe_camadas` e abra-o).
+2. O menu de console apresenta os três atores: Jovem, Chefe Escotista e Dirigente da UEL.
+3. Escolha o ator e use as operações que o papel dele permite, conforme a tabela de serviços acima. Por exemplo, o Dirigente cadastra usuários, o Chefe cadastra atividades e registra a presença, e o Jovem consulta o próprio histórico e o próprio percentual de frequência.
+4. Os dados ficam só em memória: ao fechar o programa, tudo o que foi cadastrado é perdido.
 
 ## Limites do produto
 
