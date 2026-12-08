@@ -1,6 +1,8 @@
 #ifndef MENU_H
 #define MENU_H
 
-void menu();
+#include "../../include/IFabrica.h"
+
+void menu(IFabrica& fabrica);
 
 #endif
