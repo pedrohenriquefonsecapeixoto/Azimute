@@ -1,18 +1,19 @@
 #include "funcional_tests.h"
 #include <iostream>
 #include "../../include/Regra.h"
-#include "../../src/moduloConcre/ServicoUsuarios.h"
-#include "../../src/moduloConcre/ServicoAtividades.h"
-#include "../../src/moduloConcre/Repositorio.h"
-#include "../../src/moduloConcre/ServicoPresenca.h"
+#include "../../include/IFabrica.h"
+#include "../../src/moduloConcre/Fabrica.h"
 #include <string>
 #include <new>
 #include <ctime>
 #include <vector>
-#include "../../src/moduloConcre/Colecao.h"
 #undef NDEBUG
 #include <cassert>
 using namespace std;
+
+// Unico ponto dos testes que conhece a fabrica concreta; todo o resto cria objetos pela interface IFabrica.
+static Fabrica fabricaConcreta;
+static IFabrica& fabrica = fabricaConcreta;
 
 
 /**
@@ -35,15 +36,14 @@ static bool igual(const IUsuario& a, const IUsuario& b) {
  */
 // Cadastrar usuario, CT-01: dirigente em sessao, Ana sem cadastro anterior.
 static void testCT01CadastroValido() {
-    IRepositorio& repositorio = Repositorio::instance();
+    IRepositorio& repositorio = fabrica.repositorio();
     repositorio.clear();
-    Usuario dirigente(1, DadosUsuario("Dirigente", Data(1980, 1, 1), "UEL", "Dirigente da UEL", 0));
-    Sessao sessaoDirigente(dirigente);
-    ServicoUsuarios usuariosConcreto{Repositorio::instance()};
-    IServicoUsuarios& usuarios = usuariosConcreto;
+    IUsuario& dirigente = fabrica.createUsuario(1, fabrica.createDadosUsuario("Dirigente", fabrica.createData(1980, 1, 1), "UEL", "Dirigente da UEL", 0));
+    ISessao& sessaoDirigente = fabrica.createSessao(dirigente);
+    IServicoUsuarios& usuarios = fabrica.createServicoUsuarios();
     int idDirigenteUsuarios = usuarios.add(sessaoDirigente);
-    DadosUsuario dados("Ana Souza", Data(2012, 5, 20), "UEL", "Jovem", 2);
-    Usuario nova;
+    IDadosUsuario& dados = fabrica.createDadosUsuario("Ana Souza", fabrica.createData(2012, 5, 20), "UEL", "Jovem", 2);
+    IUsuario& nova = fabrica.createUsuario();
     bool ok = usuarios.registrar(dados, nova, idDirigenteUsuarios);
     assert(ok && "CT-01: registrar deve retornar true");
     assert(nova.id() >= 100 && "CT-01: usuario recebe id novo (Repositorio gera ids a partir de 100)");
@@ -54,7 +54,7 @@ static void testCT01CadastroValido() {
     assert(salvo != nullptr && "CT-01: o usuario gravado e encontrado pelo id devolvido");
     assert(igual(nova, *salvo) && "CT-01: o usuario de saida e identico ao gravado");
     assert(salvo->details().name() == "Ana Souza" && "CT-01: nome gravado");
-    assert(salvo->details().birth().equals(Data(2012, 5, 20)) && "CT-01: nascimento gravado");
+    assert(salvo->details().birth().equals(fabrica.createData(2012, 5, 20)) && "CT-01: nascimento gravado");
     assert(salvo->details().bond() == "UEL" && "CT-01: vinculo gravado");
 }
 
@@ -66,19 +66,19 @@ static void testCT01CadastroValido() {
  */
 // Cadastrar usuario, CT-02: mesmo nome e mesma data de nascimento.
 static void testCT02CadastroDuplicado() {
-    IRepositorio& repositorio = Repositorio::instance();
+    IRepositorio& repositorio = fabrica.repositorio();
     repositorio.clear();
-    Usuario dirigente(1, DadosUsuario("Dirigente", Data(1980, 1, 1), "UEL", "Dirigente da UEL", 0));
-    Sessao sessaoDirigente(dirigente);
-    ServicoUsuarios usuariosConcreto{Repositorio::instance()};
-    IServicoUsuarios& usuarios = usuariosConcreto;
+    IUsuario& dirigente = fabrica.createUsuario(1, fabrica.createDadosUsuario("Dirigente", fabrica.createData(1980, 1, 1), "UEL", "Dirigente da UEL", 0));
+    ISessao& sessaoDirigente = fabrica.createSessao(dirigente);
+    IServicoUsuarios& usuarios = fabrica.createServicoUsuarios();
     int idDirigenteUsuarios = usuarios.add(sessaoDirigente);
-    DadosUsuario dados("Ana Souza", Data(2012, 5, 20), "UEL", "Jovem", 2);
-    Usuario cadastrada;
+    IDadosUsuario& dados = fabrica.createDadosUsuario("Ana Souza", fabrica.createData(2012, 5, 20), "UEL", "Jovem", 2);
+    IUsuario& cadastrada = fabrica.createUsuario();
     bool preparado = usuarios.registrar(dados, cadastrada, idDirigenteUsuarios);
     assert(preparado && "CT-02 (preparo): o primeiro cadastro da Ana deve funcionar");
-    Usuario original(77, DadosUsuario("Usuario anterior", Data(1990, 3, 10), "Outro vinculo", "Chefe Escotista", 3));
-    Usuario nova = original;
+    IUsuario& original = fabrica.createUsuario(77, fabrica.createDadosUsuario("Usuario anterior", fabrica.createData(1990, 3, 10), "Outro vinculo", "Chefe Escotista", 3));
+    IUsuario& nova = fabrica.createUsuario();
+    nova = original;
     bool ok = usuarios.registrar(dados, nova, idDirigenteUsuarios);
     assert(!ok && "CT-02: registrar com mesmo nome e nascimento deve retornar false");
     assert(repositorio.userCount() == 1 && "CT-02: nenhum usuario novo e criado");
@@ -94,22 +94,21 @@ static void testCT02CadastroDuplicado() {
  */
 // Cadastrar usuario, alternativa: campos invalidos impedem a criacao.
 static void testCadastroCamposInvalidos() {
-    IRepositorio& repositorio = Repositorio::instance();
+    IRepositorio& repositorio = fabrica.repositorio();
     repositorio.clear();
-    Usuario dirigente(1, DadosUsuario("Dirigente", Data(1980, 1, 1), "UEL", "Dirigente da UEL", 0));
-    Sessao sessaoDirigente(dirigente);
-    ServicoUsuarios usuariosConcreto{Repositorio::instance()};
-    IServicoUsuarios& usuarios = usuariosConcreto;
+    IUsuario& dirigente = fabrica.createUsuario(1, fabrica.createDadosUsuario("Dirigente", fabrica.createData(1980, 1, 1), "UEL", "Dirigente da UEL", 0));
+    ISessao& sessaoDirigente = fabrica.createSessao(dirigente);
+    IServicoUsuarios& usuarios = fabrica.createServicoUsuarios();
     int idDirigenteUsuarios = usuarios.add(sessaoDirigente);
-    const DadosUsuario invalidos[] = {
-        DadosUsuario("", Data(2012, 5, 20), "UEL", "Jovem", 2),            // nome vazio
-        DadosUsuario("Ana Souza", Data(2012, 2, 30), "UEL", "Jovem", 2),   // nascimento inexistente
-        DadosUsuario("Ana Souza", Data(2012, 5, 20), "", "Jovem", 2),      // vinculo vazio
-        DadosUsuario("Ana Souza", Data(2012, 5, 20), "UEL", "Visitante", 2) // papel nao permitido
+    const IDadosUsuario* invalidos[] = {
+        &fabrica.createDadosUsuario("", fabrica.createData(2012, 5, 20), "UEL", "Jovem", 2),            // nome vazio
+        &fabrica.createDadosUsuario("Ana Souza", fabrica.createData(2012, 2, 30), "UEL", "Jovem", 2),   // nascimento inexistente
+        &fabrica.createDadosUsuario("Ana Souza", fabrica.createData(2012, 5, 20), "", "Jovem", 2),      // vinculo vazio
+        &fabrica.createDadosUsuario("Ana Souza", fabrica.createData(2012, 5, 20), "UEL", "Visitante", 2) // papel nao permitido
     };
-    for (const DadosUsuario& dados : invalidos) {
-        Usuario nova;
-        bool ok = usuarios.registrar(dados, nova, idDirigenteUsuarios);
+    for (const IDadosUsuario* dados : invalidos) {
+        IUsuario& nova = fabrica.createUsuario();
+        bool ok = usuarios.registrar(*dados, nova, idDirigenteUsuarios);
         assert(!ok && "campo invalido (nome, nascimento, vinculo ou papel): registrar retorna false");
         assert(repositorio.userCount() == 0 && "campo invalido: nenhum usuario e criado");
     }
@@ -123,17 +122,16 @@ static void testCadastroCamposInvalidos() {
  */
 // Cadastrar usuario, passo 3: so o Dirigente cadastra.
 static void testCadastroSessaoNaoDirigente() {
-    IRepositorio& repositorio = Repositorio::instance();
+    IRepositorio& repositorio = fabrica.repositorio();
     repositorio.clear();
-    Usuario chefe(2, DadosUsuario("Chefe", Data(1980, 1, 1), "UEL", "Chefe Escotista", 2));
-    Sessao sessaoChefe(chefe);
-    ServicoUsuarios usuariosConcreto{Repositorio::instance()};
-    IServicoUsuarios& usuarios = usuariosConcreto;
+    IUsuario& chefe = fabrica.createUsuario(2, fabrica.createDadosUsuario("Chefe", fabrica.createData(1980, 1, 1), "UEL", "Chefe Escotista", 2));
+    ISessao& sessaoChefe = fabrica.createSessao(chefe);
+    IServicoUsuarios& usuarios = fabrica.createServicoUsuarios();
     int idChefe = usuarios.add(sessaoChefe);
-    Usuario nova;
-    bool ok = usuarios.registrar(DadosUsuario("Ana Souza", Data(2012, 5, 20), "UEL", "Jovem", 2), nova, idChefe);
+    IUsuario& nova = fabrica.createUsuario();
+    bool ok = usuarios.registrar(fabrica.createDadosUsuario("Ana Souza", fabrica.createData(2012, 5, 20), "UEL", "Jovem", 2), nova, idChefe);
     assert(!ok && "sessao de Chefe: registrar retorna false");
-    bool semSessao = usuarios.registrar(DadosUsuario("Ana Souza", Data(2012, 5, 20), "UEL", "Jovem", 2), nova, 999);
+    bool semSessao = usuarios.registrar(fabrica.createDadosUsuario("Ana Souza", fabrica.createData(2012, 5, 20), "UEL", "Jovem", 2), nova, 999);
     assert(!semSessao && "sessao inexistente: registrar retorna false");
     assert(repositorio.userCount() == 0 && "sem Dirigente em sessao: nenhum usuario e criado");
 }
@@ -164,12 +162,12 @@ static bool igualAtv(const IAtividade& a, const IAtividade& b) {
  * @param chefe Chefe Escotista da seção 2 que será gravado no Repositório.
  */
 static void prepararSecoes(const IUsuario& chefe) {
-    IRepositorio& repositorio = Repositorio::instance();
+    IRepositorio& repositorio = fabrica.repositorio();
     repositorio.clear();
     repositorio.addUser(chefe);
-    repositorio.addUser(Usuario(10, DadosUsuario("Jovem A", Data(2012, 1, 1), "UEL", "Jovem", 2)));
-    repositorio.addUser(Usuario(11, DadosUsuario("Jovem B", Data(2012, 2, 2), "UEL", "Jovem", 2)));
-    repositorio.addUser(Usuario(12, DadosUsuario("Jovem C", Data(2012, 3, 3), "UEL", "Jovem", 3)));
+    repositorio.addUser(fabrica.createUsuario(10, fabrica.createDadosUsuario("Jovem A", fabrica.createData(2012, 1, 1), "UEL", "Jovem", 2)));
+    repositorio.addUser(fabrica.createUsuario(11, fabrica.createDadosUsuario("Jovem B", fabrica.createData(2012, 2, 2), "UEL", "Jovem", 2)));
+    repositorio.addUser(fabrica.createUsuario(12, fabrica.createDadosUsuario("Jovem C", fabrica.createData(2012, 3, 3), "UEL", "Jovem", 3)));
 }
 
 /**
@@ -179,20 +177,19 @@ static void prepararSecoes(const IUsuario& chefe) {
  * que fica gravada no Repositório e que só os Jovens da seção do Chefe (10 e 11) são inscritos.
  */
 static void testAtvCT01CadastroValido() {
-    Usuario chefe(2, DadosUsuario("Chefe", Data(1980, 1, 1), "UEL", "Chefe Escotista", 2));
+    IUsuario& chefe = fabrica.createUsuario(2, fabrica.createDadosUsuario("Chefe", fabrica.createData(1980, 1, 1), "UEL", "Chefe Escotista", 2));
     prepararSecoes(chefe);
-    Sessao sessaoChefe(chefe);
-    ServicoAtividades atividadesConcreto{Repositorio::instance()};
-    IServicoAtividades& atividades = atividadesConcreto;
+    ISessao& sessaoChefe = fabrica.createSessao(chefe);
+    IServicoAtividades& atividades = fabrica.createServicoAtividades();
     int idChefe = atividades.add(sessaoChefe);
-    DadosAtividade dados("Acampamento de Primavera", Data(2026, 11, 15), "08:30", "Sede", "Acampamento", "Escoteiro");
-    Atividade nova;
+    IDadosAtividade& dados = fabrica.createDadosAtividade("Acampamento de Primavera", fabrica.createData(2026, 11, 15), "08:30", "Sede", "Acampamento", "Escoteiro");
+    IAtividade& nova = fabrica.createAtividade();
     bool ok = atividades.registrar(dados, nova, idChefe);
     assert(ok && "CT-01: registrar deve retornar true");
     assert(nova.id() >= 100 && "CT-01: atividade recebe id proprio");
     assert(nova.status() == "Confirmada" && "CT-01: situacao Confirmada, sem pedido ao Dirigente");
     assert(nova.sectionId() == 2 && "CT-01: secao do Chefe");
-    IRepositorio& repositorio = Repositorio::instance();
+    IRepositorio& repositorio = fabrica.repositorio();
     assert(repositorio.activityCount() == 1 && "CT-01: exatamente uma atividade foi gravada");
     const IAtividade* salva = repositorio.findActivity(nova.id());
     assert(salva != nullptr && "CT-01: a atividade gravada e encontrada pelo id devolvido");
@@ -209,18 +206,18 @@ static void testAtvCT01CadastroValido() {
  * Verifica que registrar retorna false, que nenhuma atividade é criada e que a atividade de saída não muda.
  */
 static void testAtvCT02SemTitulo() {
-    Usuario chefe(2, DadosUsuario("Chefe", Data(1980, 1, 1), "UEL", "Chefe Escotista", 2));
+    IUsuario& chefe = fabrica.createUsuario(2, fabrica.createDadosUsuario("Chefe", fabrica.createData(1980, 1, 1), "UEL", "Chefe Escotista", 2));
     prepararSecoes(chefe);
-    Sessao sessaoChefe(chefe);
-    ServicoAtividades atividadesConcreto{Repositorio::instance()};
-    IServicoAtividades& atividades = atividadesConcreto;
+    ISessao& sessaoChefe = fabrica.createSessao(chefe);
+    IServicoAtividades& atividades = fabrica.createServicoAtividades();
     int idChefe = atividades.add(sessaoChefe);
-    DadosAtividade dados("", Data(2026, 11, 15), "08:30", "Sede", "Acampamento", "Escoteiro");
-    Atividade original(77, DadosAtividade("Anterior", Data(2026, 1, 1), "10:00", "Outro", "Reuniao", "Lobinho"), 3, "Realizada");
-    Atividade nova = original;
+    IDadosAtividade& dados = fabrica.createDadosAtividade("", fabrica.createData(2026, 11, 15), "08:30", "Sede", "Acampamento", "Escoteiro");
+    IAtividade& original = fabrica.createAtividade(77, fabrica.createDadosAtividade("Anterior", fabrica.createData(2026, 1, 1), "10:00", "Outro", "Reuniao", "Lobinho"), 3, "Realizada");
+    IAtividade& nova = fabrica.createAtividade();
+    nova = original;
     bool ok = atividades.registrar(dados, nova, idChefe);
     assert(!ok && "CT-02: registrar sem titulo deve retornar false");
-    assert(Repositorio::instance().activityCount() == 0 && "CT-02: nenhuma atividade e criada");
+    assert(fabrica.repositorio().activityCount() == 0 && "CT-02: nenhuma atividade e criada");
     assert(igualAtv(nova, original) && "CT-02: a atividade de saida nao muda");
 }
 
@@ -230,19 +227,18 @@ static void testAtvCT02SemTitulo() {
  * Verifica que registrar retorna false e que nenhuma atividade é criada.
  */
 static void testAtvHorarioInvalido() {
-    Usuario chefe(2, DadosUsuario("Chefe", Data(1980, 1, 1), "UEL", "Chefe Escotista", 2));
+    IUsuario& chefe = fabrica.createUsuario(2, fabrica.createDadosUsuario("Chefe", fabrica.createData(1980, 1, 1), "UEL", "Chefe Escotista", 2));
     prepararSecoes(chefe);
-    Sessao sessaoChefe(chefe);
-    ServicoAtividades atividadesConcreto{Repositorio::instance()};
-    IServicoAtividades& atividades = atividadesConcreto;
+    ISessao& sessaoChefe = fabrica.createSessao(chefe);
+    IServicoAtividades& atividades = fabrica.createServicoAtividades();
     int idChefe = atividades.add(sessaoChefe);
     const string horarios[] = {"25:00", "8:00"};
     for (const string& horario : horarios) {
-        DadosAtividade dados("Reuniao", Data(2026, 11, 15), horario, "Sede", "Reuniao", "Escoteiro");
-        Atividade nova;
+        IDadosAtividade& dados = fabrica.createDadosAtividade("Reuniao", fabrica.createData(2026, 11, 15), horario, "Sede", "Reuniao", "Escoteiro");
+        IAtividade& nova = fabrica.createAtividade();
         bool ok = atividades.registrar(dados, nova, idChefe);
         assert(!ok && "horario fora do formato HH:MM (25:00 ou 8:00): registrar retorna false");
-        assert(Repositorio::instance().activityCount() == 0 && "horario invalido: nenhuma atividade e criada");
+        assert(fabrica.repositorio().activityCount() == 0 && "horario invalido: nenhuma atividade e criada");
     }
 }
 
@@ -252,18 +248,17 @@ static void testAtvHorarioInvalido() {
  * Verifica que registrar retorna false e que nenhuma atividade é criada.
  */
 static void testAtvSessaoNaoChefe() {
-    Usuario chefe(2, DadosUsuario("Chefe", Data(1980, 1, 1), "UEL", "Chefe Escotista", 2));
+    IUsuario& chefe = fabrica.createUsuario(2, fabrica.createDadosUsuario("Chefe", fabrica.createData(1980, 1, 1), "UEL", "Chefe Escotista", 2));
     prepararSecoes(chefe);
-    Usuario jovem(10, DadosUsuario("Jovem A", Data(2012, 1, 1), "UEL", "Jovem", 2));
-    Sessao sessaoJovem(jovem);
-    ServicoAtividades atividadesConcreto{Repositorio::instance()};
-    IServicoAtividades& atividades = atividadesConcreto;
+    IUsuario& jovem = fabrica.createUsuario(10, fabrica.createDadosUsuario("Jovem A", fabrica.createData(2012, 1, 1), "UEL", "Jovem", 2));
+    ISessao& sessaoJovem = fabrica.createSessao(jovem);
+    IServicoAtividades& atividades = fabrica.createServicoAtividades();
     int idJovem = atividades.add(sessaoJovem);
-    DadosAtividade dados("Reuniao", Data(2026, 11, 15), "08:30", "Sede", "Reuniao", "Escoteiro");
-    Atividade nova;
+    IDadosAtividade& dados = fabrica.createDadosAtividade("Reuniao", fabrica.createData(2026, 11, 15), "08:30", "Sede", "Reuniao", "Escoteiro");
+    IAtividade& nova = fabrica.createAtividade();
     bool ok = atividades.registrar(dados, nova, idJovem);
     assert(!ok && "sessao de Jovem: registrar retorna false");
-    assert(Repositorio::instance().activityCount() == 0 && "sessao de Jovem: nenhuma atividade e criada");
+    assert(fabrica.repositorio().activityCount() == 0 && "sessao de Jovem: nenhuma atividade e criada");
 }
 
 /**
@@ -289,23 +284,22 @@ public:
  * Verifica que registrar retorna false para o tipo recusado (nada é criado) e true para um tipo aceito.
  */
 static void testAtvRegraDoCliente() {
-    Usuario chefe(2, DadosUsuario("Chefe", Data(1980, 1, 1), "UEL", "Chefe Escotista", 2));
+    IUsuario& chefe = fabrica.createUsuario(2, fabrica.createDadosUsuario("Chefe", fabrica.createData(1980, 1, 1), "UEL", "Chefe Escotista", 2));
     prepararSecoes(chefe);
-    Sessao sessaoChefe(chefe);
-    ServicoAtividades atividadesConcreto{Repositorio::instance()};
-    IServicoAtividades& atividades = atividadesConcreto;
+    ISessao& sessaoChefe = fabrica.createSessao(chefe);
+    IServicoAtividades& atividades = fabrica.createServicoAtividades();
     int idChefe = atividades.add(sessaoChefe);
     RegraSemAcampamento regra;
     atividades.add(regra);
-    Atividade nova;
-    DadosAtividade recusada("Acampamento", Data(2026, 11, 15), "08:30", "Sede", "Acampamento", "Escoteiro");
+    IAtividade& nova = fabrica.createAtividade();
+    IDadosAtividade& recusada = fabrica.createDadosAtividade("Acampamento", fabrica.createData(2026, 11, 15), "08:30", "Sede", "Acampamento", "Escoteiro");
     bool okRecusada = atividades.registrar(recusada, nova, idChefe);
     assert(!okRecusada && "regra do cliente que recusa o tipo: registrar retorna false");
-    assert(Repositorio::instance().activityCount() == 0 && "regra do cliente: nenhuma atividade e criada");
-    DadosAtividade aceita("Reuniao", Data(2026, 11, 15), "08:30", "Sede", "Reuniao", "Escoteiro");
+    assert(fabrica.repositorio().activityCount() == 0 && "regra do cliente: nenhuma atividade e criada");
+    IDadosAtividade& aceita = fabrica.createDadosAtividade("Reuniao", fabrica.createData(2026, 11, 15), "08:30", "Sede", "Reuniao", "Escoteiro");
     bool okAceita = atividades.registrar(aceita, nova, idChefe);
     assert(okAceita && "tipo aceito pela regra do cliente: registrar retorna true");
-    assert(Repositorio::instance().activityCount() == 1 && "tipo aceito: a atividade e gravada");
+    assert(fabrica.repositorio().activityCount() == 1 && "tipo aceito: a atividade e gravada");
 }
 
 
@@ -314,19 +308,18 @@ static void testAtvRegraDoCliente() {
  * @brief Prepara uma sessão de Chefe Escotista da seção 2 para os testes de consulta de atividades.
  */
 struct CenarioConsulta {
-    Usuario chefe{2, DadosUsuario("Chefe", Data(1980, 1, 1), "UEL", "Chefe Escotista", 2)};
-    Sessao sessaoChefe{chefe};
-    ServicoAtividades atividadesConcreto{Repositorio::instance()};
-    IServicoAtividades& atividades = atividadesConcreto;
+    IUsuario& chefe = fabrica.createUsuario(2, fabrica.createDadosUsuario("Chefe", fabrica.createData(1980, 1, 1), "UEL", "Chefe Escotista", 2));
+    ISessao& sessaoChefe = fabrica.createSessao(chefe);
+    IServicoAtividades& atividades = fabrica.createServicoAtividades();
     int idChefe = atividades.add(sessaoChefe);
     /**
      * @brief Inicializa o cenário com o repositório vazio.
      */
-    CenarioConsulta() { Repositorio::instance().clear(); }
+    CenarioConsulta() { fabrica.repositorio().clear(); }
     /**
      * @brief Limpa o repositório ao final do cenário.
      */
-    ~CenarioConsulta() { Repositorio::instance().clear(); }
+    ~CenarioConsulta() { fabrica.repositorio().clear(); }
 };
 
 
@@ -337,22 +330,21 @@ struct CenarioConsulta {
  */
 static void testConsultaCT01FiltrarEVisualizarDetalhes() {
     CenarioConsulta cenario;
-    DadosAtividade dados("Acampamento de Outubro", Data(2026, 10, 3), "08:00",
+    IDadosAtividade& dados = fabrica.createDadosAtividade("Acampamento de Outubro", fabrica.createData(2026, 10, 3), "08:00",
         "Parque Estadual", "Acampamento", "Escoteiro", "Acampamento da secao 2");
     // Situacoes preexistentes sao preparacao do cenario, nao novas funcionalidades.
-    Atividade confirmada(10, dados, 2, "Confirmada");
+    IAtividade& confirmada = fabrica.createAtividade(10, dados, 2, "Confirmada");
     confirmada.enroll(7);
-    IRepositorio& repositorio = Repositorio::instance();
+    IRepositorio& repositorio = fabrica.repositorio();
     repositorio.addActivity(confirmada);
-    repositorio.addActivity(Atividade(11, DadosAtividade("Reuniao", Data(2026, 10, 10), "09:00", "Sede", "Reuniao", "Escoteiro"), 2, "Cancelada"));
-    repositorio.addActivity(Atividade(12, DadosAtividade("Trilha", Data(2026, 10, 17), "07:00", "Parque", "Passeio", "Escoteiro"), 2, "Realizada"));
+    repositorio.addActivity(fabrica.createAtividade(11, fabrica.createDadosAtividade("Reuniao", fabrica.createData(2026, 10, 10), "09:00", "Sede", "Reuniao", "Escoteiro"), 2, "Cancelada"));
+    repositorio.addActivity(fabrica.createAtividade(12, fabrica.createDadosAtividade("Trilha", fabrica.createData(2026, 10, 17), "07:00", "Parque", "Passeio", "Escoteiro"), 2, "Realizada"));
 
-    FiltroAtividade filtro(Data(2026, 10, 1), Data(2026, 10, 31), "Confirmada");
-    Colecao<IAtividade, Atividade> listaConcreta;
-    IColecao<IAtividade>& lista = listaConcreta;
+    IFiltroAtividade& filtro = fabrica.createFiltroAtividade(fabrica.createData(2026, 10, 1), fabrica.createData(2026, 10, 31), "Confirmada");
+    IColecao<IAtividade>& lista = fabrica.createColecaoAtividade();
     cenario.atividades.query(filtro, lista, cenario.idChefe);
     assert(lista.size() == 1 && "CT-01: a Colecao tem tamanho 1 (so a Confirmada)");
-    Iterador<IAtividade> it(&lista);
+    IIterador<IAtividade>& it = fabrica.createIteradorAtividade(lista);
     assert(it.hasNext() && "CT-01: o iterador tem a atividade");
     const IAtividade& a = it.next();   // avanca o iterador FORA do assert
     assert(a.id() == 10 && "CT-01: e a atividade Confirmada (id 10)");
@@ -373,14 +365,13 @@ static void testConsultaCT01FiltrarEVisualizarDetalhes() {
  */
 static void testConsultaCT02SemAtividadesNoPeriodo() {
     CenarioConsulta cenario;
-    Repositorio::instance().addActivity(Atividade(10,
-        DadosAtividade("Reuniao", Data(2026, 9, 30), "08:00", "Sede", "Reuniao", "Escoteiro"), 2, "Confirmada"));
-    Colecao<IAtividade, Atividade> listaConcreta;
-    IColecao<IAtividade>& lista = listaConcreta;
+    fabrica.repositorio().addActivity(fabrica.createAtividade(10,
+        fabrica.createDadosAtividade("Reuniao", fabrica.createData(2026, 9, 30), "08:00", "Sede", "Reuniao", "Escoteiro"), 2, "Confirmada"));
+    IColecao<IAtividade>& lista = fabrica.createColecaoAtividade();
     cenario.atividades.query(
-        FiltroAtividade(Data(2026, 10, 1), Data(2026, 10, 31)), lista, cenario.idChefe);
+        fabrica.createFiltroAtividade(fabrica.createData(2026, 10, 1), fabrica.createData(2026, 10, 31)), lista, cenario.idChefe);
     assert(lista.size() == 0 && "CT-02a: periodo sem atividades devolve Colecao vazia (tamanho 0)");
-    assert(!Iterador<IAtividade>(&lista).hasNext() && "CT-02a: o iterador nao tem itens");
+    assert(!fabrica.createIteradorAtividade(lista).hasNext() && "CT-02a: o iterador nao tem itens");
 }
 
 // CT-02, segunda alternativa: so existem atividades de outra secao.
@@ -389,14 +380,13 @@ static void testConsultaCT02SemAtividadesNoPeriodo() {
  */
 static void testConsultaCT02AtividadesDeOutraSecao() {
     CenarioConsulta cenario;
-    Repositorio::instance().addActivity(Atividade(10,
-        DadosAtividade("Reuniao da secao 3", Data(2026, 10, 3), "08:00", "Sede", "Reuniao", "Escoteiro"), 3, "Confirmada"));
-    Colecao<IAtividade, Atividade> listaConcreta;
-    IColecao<IAtividade>& lista = listaConcreta;
+    fabrica.repositorio().addActivity(fabrica.createAtividade(10,
+        fabrica.createDadosAtividade("Reuniao da secao 3", fabrica.createData(2026, 10, 3), "08:00", "Sede", "Reuniao", "Escoteiro"), 3, "Confirmada"));
+    IColecao<IAtividade>& lista = fabrica.createColecaoAtividade();
     cenario.atividades.query(
-        FiltroAtividade(Data(2026, 10, 1), Data(2026, 10, 31)), lista, cenario.idChefe);
+        fabrica.createFiltroAtividade(fabrica.createData(2026, 10, 1), fabrica.createData(2026, 10, 31)), lista, cenario.idChefe);
     assert(lista.size() == 0 && "CT-02b: atividades de outra secao nao sao mostradas ao Chefe");
-    assert(!Iterador<IAtividade>(&lista).hasNext() && "CT-02b: o iterador nao tem itens");
+    assert(!fabrica.createIteradorAtividade(lista).hasNext() && "CT-02b: o iterador nao tem itens");
 }
 
 // Consultar atividade: so o Chefe consulta.
@@ -405,22 +395,19 @@ static void testConsultaCT02AtividadesDeOutraSecao() {
  */
 static void testConsultaSessaoNaoChefe() {
     CenarioConsulta cenario;
-    Repositorio::instance().addActivity(Atividade(10,
-        DadosAtividade("Reuniao", Data(2026, 10, 3), "08:00", "Sede", "Reuniao", "Escoteiro"), 2, "Confirmada"));
-    Usuario jovem(7, DadosUsuario("Ana", Data(2012, 5, 20), "UEL", "Jovem", 2));
-    Sessao sessaoJovem(jovem);
+    fabrica.repositorio().addActivity(fabrica.createAtividade(10,
+        fabrica.createDadosAtividade("Reuniao", fabrica.createData(2026, 10, 3), "08:00", "Sede", "Reuniao", "Escoteiro"), 2, "Confirmada"));
+    IUsuario& jovem = fabrica.createUsuario(7, fabrica.createDadosUsuario("Ana", fabrica.createData(2012, 5, 20), "UEL", "Jovem", 2));
+    ISessao& sessaoJovem = fabrica.createSessao(jovem);
     int idJovem = cenario.atividades.add(sessaoJovem);
-    FiltroAtividade outubro(Data(2026, 10, 1), Data(2026, 10, 31));
-    Colecao<IAtividade, Atividade> resultadoAtividade1Concreta;
-    IColecao<IAtividade>& resultadoAtividade1 = resultadoAtividade1Concreta;
+    IFiltroAtividade& outubro = fabrica.createFiltroAtividade(fabrica.createData(2026, 10, 1), fabrica.createData(2026, 10, 31));
+    IColecao<IAtividade>& resultadoAtividade1 = fabrica.createColecaoAtividade();
     cenario.atividades.query(outubro, resultadoAtividade1, idJovem);
     assert(resultadoAtividade1.size() == 0 && "sessao de Jovem: Colecao vazia");
-    Colecao<IAtividade, Atividade> resultadoAtividade2Concreta;
-    IColecao<IAtividade>& resultadoAtividade2 = resultadoAtividade2Concreta;
+    IColecao<IAtividade>& resultadoAtividade2 = fabrica.createColecaoAtividade();
     cenario.atividades.query(outubro, resultadoAtividade2, 999);
     assert(resultadoAtividade2.size() == 0 && "sessao inexistente: Colecao vazia");
-    Colecao<IAtividade, Atividade> resultadoAtividade3Concreta;
-    IColecao<IAtividade>& resultadoAtividade3 = resultadoAtividade3Concreta;
+    IColecao<IAtividade>& resultadoAtividade3 = fabrica.createColecaoAtividade();
     cenario.atividades.query(outubro, resultadoAtividade3, cenario.idChefe);
     assert(resultadoAtividade3.size() == 1 && "controle: o Chefe da secao ve a atividade");
 }
@@ -434,29 +421,26 @@ static void testConsultaSessaoNaoChefe() {
  * @return Nada (void);
  */
 static void testPresCT01RegistroValido() {
-    IRepositorio& r = Repositorio::instance();
+    IRepositorio& r = fabrica.repositorio();
     r.clear();
-    Usuario chefe(2, DadosUsuario("Chefe", Data(1980, 1, 1), "UEL", "Chefe Escotista", 2));
+    IUsuario& chefe = fabrica.createUsuario(2, fabrica.createDadosUsuario("Chefe", fabrica.createData(1980, 1, 1), "UEL", "Chefe Escotista", 2));
     r.addUser(chefe);
-    r.addUser(Usuario(7, DadosUsuario("Ana", Data(2012, 5, 20), "UEL", "Jovem", 2)));
-    r.addUser(Usuario(8, DadosUsuario("Beto", Data(2012, 6, 1), "UEL", "Jovem", 2)));
-    Atividade encerrada(12, DadosAtividade("Reuniao", Data(2026, 10, 3), "08:00", "Sede", "Reuniao", "Escoteiro"), 2, "Confirmada");
+    r.addUser(fabrica.createUsuario(7, fabrica.createDadosUsuario("Ana", fabrica.createData(2012, 5, 20), "UEL", "Jovem", 2)));
+    r.addUser(fabrica.createUsuario(8, fabrica.createDadosUsuario("Beto", fabrica.createData(2012, 6, 1), "UEL", "Jovem", 2)));
+    IAtividade& encerrada = fabrica.createAtividade(12, fabrica.createDadosAtividade("Reuniao", fabrica.createData(2026, 10, 3), "08:00", "Sede", "Reuniao", "Escoteiro"), 2, "Confirmada");
     encerrada.enroll(7);
     encerrada.enroll(8);
     r.addActivity(encerrada);
-    Sessao sessaoChefe(chefe);
-    ServicoPresenca presencaConcreto{Repositorio::instance()};
-    IServicoPresenca& presenca = presencaConcreto;
+    ISessao& sessaoChefe = fabrica.createSessao(chefe);
+    IServicoPresenca& presenca = fabrica.createServicoPresenca();
     int idChefe = presenca.add(sessaoChefe);
-    Colecao<IUsuario, Usuario> integrantesConcreta;
-    IColecao<IUsuario>& integrantes = integrantesConcreta;
+    IColecao<IUsuario>& integrantes = fabrica.createColecaoUsuario();
     presenca.listMembers(12, integrantes, idChefe);
     assert(integrantes.size() == 2 && "CT-01: listMembers apresenta 2 integrantes");
     assert(integrantes.at(0).id() == 7 && integrantes.at(1).id() == 8 && "CT-01: integrantes 7 e 8");
-    Colecao<IParticipacao, Participacao> listaConcreta;
-    IColecao<IParticipacao>& lista = listaConcreta;
-    lista.add(Participacao(7, "Presente"));
-    lista.add(Participacao(8, "Atraso"));
+    IColecao<IParticipacao>& lista = fabrica.createColecaoParticipacao();
+    lista.add(fabrica.createParticipacao(7, "Presente"));
+    lista.add(fabrica.createParticipacao(8, "Atraso"));
     bool gravou = presenca.record(12, lista, idChefe);
     assert(gravou && "CT-01: record deve retornar true");
     assert(r.participationCount() == 2 && "CT-01: as duas participacoes foram gravadas");
@@ -476,27 +460,25 @@ static void testPresCT01RegistroValido() {
  * @return Nada (void).
  */
 static void testPresCT02Duplicado() {
-    IRepositorio& r = Repositorio::instance();
+    IRepositorio& r = fabrica.repositorio();
     r.clear();
-    Usuario chefe(2, DadosUsuario("Chefe", Data(1980, 1, 1), "UEL", "Chefe Escotista", 2));
+    IUsuario& chefe = fabrica.createUsuario(2, fabrica.createDadosUsuario("Chefe", fabrica.createData(1980, 1, 1), "UEL", "Chefe Escotista", 2));
     r.addUser(chefe);
-    r.addUser(Usuario(7, DadosUsuario("Ana", Data(2012, 5, 20), "UEL", "Jovem", 2)));
-    r.addUser(Usuario(8, DadosUsuario("Beto", Data(2012, 6, 1), "UEL", "Jovem", 2)));
-    Atividade encerrada(12, DadosAtividade("Reuniao", Data(2026, 10, 3), "08:00", "Sede", "Reuniao", "Escoteiro"), 2, "Confirmada");
+    r.addUser(fabrica.createUsuario(7, fabrica.createDadosUsuario("Ana", fabrica.createData(2012, 5, 20), "UEL", "Jovem", 2)));
+    r.addUser(fabrica.createUsuario(8, fabrica.createDadosUsuario("Beto", fabrica.createData(2012, 6, 1), "UEL", "Jovem", 2)));
+    IAtividade& encerrada = fabrica.createAtividade(12, fabrica.createDadosAtividade("Reuniao", fabrica.createData(2026, 10, 3), "08:00", "Sede", "Reuniao", "Escoteiro"), 2, "Confirmada");
     encerrada.enroll(7);
     encerrada.enroll(8);
     r.addActivity(encerrada);
-    Sessao sessaoChefe(chefe);
-    ServicoPresenca presencaConcreto{Repositorio::instance()};
-    IServicoPresenca& presenca = presencaConcreto;
+    ISessao& sessaoChefe = fabrica.createSessao(chefe);
+    IServicoPresenca& presenca = fabrica.createServicoPresenca();
     int idChefe = presenca.add(sessaoChefe);
-    Colecao<IParticipacao, Participacao> listaConcreta;
-    IColecao<IParticipacao>& lista = listaConcreta;
-    lista.add(Participacao(7, "Presente"));
-    lista.add(Participacao(8, "Atraso"));
+    IColecao<IParticipacao>& lista = fabrica.createColecaoParticipacao();
+    lista.add(fabrica.createParticipacao(7, "Presente"));
+    lista.add(fabrica.createParticipacao(8, "Atraso"));
     bool preparado = presenca.record(12, lista, idChefe);
     assert(preparado && "CT-02 (preparo): o primeiro registro deve funcionar");
-    bool dup = presenca.record(12, Participacao(8, "Ausente"), idChefe);
+    bool dup = presenca.record(12, fabrica.createParticipacao(8, "Ausente"), idChefe);
     assert(!dup && "CT-02: registrar de novo o integrante 8 deve retornar false");
     assert(r.participationCount() == 2 && "CT-02: nenhuma participacao nova e gravada");
     bool mantida = false;
@@ -513,24 +495,22 @@ static void testPresCT02Duplicado() {
  * @return Nada (void).
  */
 static void testPresAtividadeEmAndamento() {
-    IRepositorio& r = Repositorio::instance();
+    IRepositorio& r = fabrica.repositorio();
     r.clear();
-    Usuario chefe(2, DadosUsuario("Chefe", Data(1980, 1, 1), "UEL", "Chefe Escotista", 2));
+    IUsuario& chefe = fabrica.createUsuario(2, fabrica.createDadosUsuario("Chefe", fabrica.createData(1980, 1, 1), "UEL", "Chefe Escotista", 2));
     r.addUser(chefe);
-    r.addUser(Usuario(7, DadosUsuario("Ana", Data(2012, 5, 20), "UEL", "Jovem", 2)));
-    r.addUser(Usuario(8, DadosUsuario("Beto", Data(2012, 6, 1), "UEL", "Jovem", 2)));
-    Atividade futura(13, DadosAtividade("Reuniao", Data(2099, 1, 1), "08:00", "Sede", "Reuniao", "Escoteiro"), 2, "Confirmada");
+    r.addUser(fabrica.createUsuario(7, fabrica.createDadosUsuario("Ana", fabrica.createData(2012, 5, 20), "UEL", "Jovem", 2)));
+    r.addUser(fabrica.createUsuario(8, fabrica.createDadosUsuario("Beto", fabrica.createData(2012, 6, 1), "UEL", "Jovem", 2)));
+    IAtividade& futura = fabrica.createAtividade(13, fabrica.createDadosAtividade("Reuniao", fabrica.createData(2099, 1, 1), "08:00", "Sede", "Reuniao", "Escoteiro"), 2, "Confirmada");
     futura.enroll(7);
     futura.enroll(8);
     r.addActivity(futura);
-    Sessao sessaoChefe(chefe);
-    ServicoPresenca presencaConcreto{Repositorio::instance()};
-    IServicoPresenca& presenca = presencaConcreto;
+    ISessao& sessaoChefe = fabrica.createSessao(chefe);
+    IServicoPresenca& presenca = fabrica.createServicoPresenca();
     int idChefe = presenca.add(sessaoChefe);
-    Colecao<IParticipacao, Participacao> listaConcreta;
-    IColecao<IParticipacao>& lista = listaConcreta;
-    lista.add(Participacao(7, "Presente"));
-    lista.add(Participacao(8, "Presente"));
+    IColecao<IParticipacao>& lista = fabrica.createColecaoParticipacao();
+    lista.add(fabrica.createParticipacao(7, "Presente"));
+    lista.add(fabrica.createParticipacao(8, "Presente"));
     bool gravou = presenca.record(13, lista, idChefe);
     assert(!gravou && "atividade em andamento: record retorna false");
     assert(r.participationCount() == 0 && "atividade em andamento: nada e gravado");
@@ -547,32 +527,29 @@ static void testPresAtividadeEmAndamento() {
  * @return Nada (void).
  */
 static void testPresLoteInvalido() {
-    IRepositorio& r = Repositorio::instance();
+    IRepositorio& r = fabrica.repositorio();
     r.clear();
-    Usuario chefe(2, DadosUsuario("Chefe", Data(1980, 1, 1), "UEL", "Chefe Escotista", 2));
+    IUsuario& chefe = fabrica.createUsuario(2, fabrica.createDadosUsuario("Chefe", fabrica.createData(1980, 1, 1), "UEL", "Chefe Escotista", 2));
     r.addUser(chefe);
-    r.addUser(Usuario(7, DadosUsuario("Ana", Data(2012, 5, 20), "UEL", "Jovem", 2)));
-    r.addUser(Usuario(8, DadosUsuario("Beto", Data(2012, 6, 1), "UEL", "Jovem", 2)));
-    r.addUser(Usuario(9, DadosUsuario("Caio", Data(2012, 7, 1), "UEL", "Jovem", 3)));
-    Atividade encerrada(12, DadosAtividade("Reuniao", Data(2026, 10, 3), "08:00", "Sede", "Reuniao", "Escoteiro"), 2, "Confirmada");
+    r.addUser(fabrica.createUsuario(7, fabrica.createDadosUsuario("Ana", fabrica.createData(2012, 5, 20), "UEL", "Jovem", 2)));
+    r.addUser(fabrica.createUsuario(8, fabrica.createDadosUsuario("Beto", fabrica.createData(2012, 6, 1), "UEL", "Jovem", 2)));
+    r.addUser(fabrica.createUsuario(9, fabrica.createDadosUsuario("Caio", fabrica.createData(2012, 7, 1), "UEL", "Jovem", 3)));
+    IAtividade& encerrada = fabrica.createAtividade(12, fabrica.createDadosAtividade("Reuniao", fabrica.createData(2026, 10, 3), "08:00", "Sede", "Reuniao", "Escoteiro"), 2, "Confirmada");
     encerrada.enroll(7);
     encerrada.enroll(8);
     r.addActivity(encerrada);
-    Sessao sessaoChefe(chefe);
-    ServicoPresenca presencaConcreto{Repositorio::instance()};
-    IServicoPresenca& presenca = presencaConcreto;
+    ISessao& sessaoChefe = fabrica.createSessao(chefe);
+    IServicoPresenca& presenca = fabrica.createServicoPresenca();
     int idChefe = presenca.add(sessaoChefe);
-    Colecao<IParticipacao, Participacao> loteConcreta;
-    IColecao<IParticipacao>& lote = loteConcreta;
-    lote.add(Participacao(7, "Presente"));
-    lote.add(Participacao(8, "Faltou"));
+    IColecao<IParticipacao>& lote = fabrica.createColecaoParticipacao();
+    lote.add(fabrica.createParticipacao(7, "Presente"));
+    lote.add(fabrica.createParticipacao(8, "Faltou"));
     bool okSituacao = presenca.record(12, lote, idChefe);
     assert(!okSituacao && "lote com situacao invalida (Faltou): record retorna false");
     assert(r.participationCount() == 0 && "lote com situacao invalida: nenhum item e gravado (tudo ou nada)");
-    Colecao<IParticipacao, Participacao> comNaoInscritoConcreta;
-    IColecao<IParticipacao>& comNaoInscrito = comNaoInscritoConcreta;
-    comNaoInscrito.add(Participacao(7, "Presente"));
-    comNaoInscrito.add(Participacao(9, "Presente"));
+    IColecao<IParticipacao>& comNaoInscrito = fabrica.createColecaoParticipacao();
+    comNaoInscrito.add(fabrica.createParticipacao(7, "Presente"));
+    comNaoInscrito.add(fabrica.createParticipacao(9, "Presente"));
     bool okInscrito = presenca.record(12, comNaoInscrito, idChefe);
     assert(!okInscrito && "lote com integrante nao inscrito: record retorna false");
     assert(r.participationCount() == 0 && "lote com integrante nao inscrito: nenhum item e gravado");
@@ -585,29 +562,27 @@ static void testPresLoteInvalido() {
  * @return Nada (void).
  */
 static void testPresOutraSecao() {
-    IRepositorio& r = Repositorio::instance();
+    IRepositorio& r = fabrica.repositorio();
     r.clear();
-    Usuario chefe(2, DadosUsuario("Chefe", Data(1980, 1, 1), "UEL", "Chefe Escotista", 2));
-    Usuario chefeOutro(4, DadosUsuario("Chefe 3", Data(1980, 1, 1), "UEL", "Chefe Escotista", 3));
+    IUsuario& chefe = fabrica.createUsuario(2, fabrica.createDadosUsuario("Chefe", fabrica.createData(1980, 1, 1), "UEL", "Chefe Escotista", 2));
+    IUsuario& chefeOutro = fabrica.createUsuario(4, fabrica.createDadosUsuario("Chefe 3", fabrica.createData(1980, 1, 1), "UEL", "Chefe Escotista", 3));
     r.addUser(chefe);
     r.addUser(chefeOutro);
-    r.addUser(Usuario(7, DadosUsuario("Ana", Data(2012, 5, 20), "UEL", "Jovem", 2)));
-    r.addUser(Usuario(8, DadosUsuario("Beto", Data(2012, 6, 1), "UEL", "Jovem", 2)));
-    Atividade encerrada(12, DadosAtividade("Reuniao", Data(2026, 10, 3), "08:00", "Sede", "Reuniao", "Escoteiro"), 2, "Confirmada");
+    r.addUser(fabrica.createUsuario(7, fabrica.createDadosUsuario("Ana", fabrica.createData(2012, 5, 20), "UEL", "Jovem", 2)));
+    r.addUser(fabrica.createUsuario(8, fabrica.createDadosUsuario("Beto", fabrica.createData(2012, 6, 1), "UEL", "Jovem", 2)));
+    IAtividade& encerrada = fabrica.createAtividade(12, fabrica.createDadosAtividade("Reuniao", fabrica.createData(2026, 10, 3), "08:00", "Sede", "Reuniao", "Escoteiro"), 2, "Confirmada");
     encerrada.enroll(7);
     encerrada.enroll(8);
     r.addActivity(encerrada);
-    Sessao sessaoChefe(chefe), sessaoOutro(chefeOutro);
-    ServicoPresenca presencaConcreto{Repositorio::instance()};
-    IServicoPresenca& presenca = presencaConcreto;
+    ISessao& sessaoChefe = fabrica.createSessao(chefe);
+    ISessao& sessaoOutro = fabrica.createSessao(chefeOutro);
+    IServicoPresenca& presenca = fabrica.createServicoPresenca();
     int idChefe = presenca.add(sessaoChefe);
     int idOutro = presenca.add(sessaoOutro);
-    Colecao<IParticipacao, Participacao> listaConcreta;
-    IColecao<IParticipacao>& lista = listaConcreta;
-    lista.add(Participacao(7, "Presente"));
-    lista.add(Participacao(8, "Presente"));
-    Colecao<IUsuario, Usuario> resultadoUsuario1Concreta;
-    IColecao<IUsuario>& resultadoUsuario1 = resultadoUsuario1Concreta;
+    IColecao<IParticipacao>& lista = fabrica.createColecaoParticipacao();
+    lista.add(fabrica.createParticipacao(7, "Presente"));
+    lista.add(fabrica.createParticipacao(8, "Presente"));
+    IColecao<IUsuario>& resultadoUsuario1 = fabrica.createColecaoUsuario();
     presenca.listMembers(12, resultadoUsuario1, idOutro);
     assert(resultadoUsuario1.size() == 0 && "outra secao: listMembers vazio");
     bool okOutro = presenca.record(12, lista, idOutro);
@@ -628,24 +603,22 @@ static void testPresOutraSecao() {
  * @return Nada (void).
  */
 static void testPresCancelada() {
-    IRepositorio& r = Repositorio::instance();
+    IRepositorio& r = fabrica.repositorio();
     r.clear();
-    Usuario chefe(2, DadosUsuario("Chefe", Data(1980, 1, 1), "UEL", "Chefe Escotista", 2));
+    IUsuario& chefe = fabrica.createUsuario(2, fabrica.createDadosUsuario("Chefe", fabrica.createData(1980, 1, 1), "UEL", "Chefe Escotista", 2));
     r.addUser(chefe);
-    r.addUser(Usuario(7, DadosUsuario("Ana", Data(2012, 5, 20), "UEL", "Jovem", 2)));
-    r.addUser(Usuario(8, DadosUsuario("Beto", Data(2012, 6, 1), "UEL", "Jovem", 2)));
-    Atividade cancelada(14, DadosAtividade("Reuniao", Data(2026, 10, 3), "08:00", "Sede", "Reuniao", "Escoteiro"), 2, "Cancelada");
+    r.addUser(fabrica.createUsuario(7, fabrica.createDadosUsuario("Ana", fabrica.createData(2012, 5, 20), "UEL", "Jovem", 2)));
+    r.addUser(fabrica.createUsuario(8, fabrica.createDadosUsuario("Beto", fabrica.createData(2012, 6, 1), "UEL", "Jovem", 2)));
+    IAtividade& cancelada = fabrica.createAtividade(14, fabrica.createDadosAtividade("Reuniao", fabrica.createData(2026, 10, 3), "08:00", "Sede", "Reuniao", "Escoteiro"), 2, "Cancelada");
     cancelada.enroll(7);
     cancelada.enroll(8);
     r.addActivity(cancelada);
-    Sessao sessaoChefe(chefe);
-    ServicoPresenca presencaConcreto{Repositorio::instance()};
-    IServicoPresenca& presenca = presencaConcreto;
+    ISessao& sessaoChefe = fabrica.createSessao(chefe);
+    IServicoPresenca& presenca = fabrica.createServicoPresenca();
     int idChefe = presenca.add(sessaoChefe);
-    Colecao<IParticipacao, Participacao> listaConcreta;
-    IColecao<IParticipacao>& lista = listaConcreta;
-    lista.add(Participacao(7, "Presente"));
-    lista.add(Participacao(8, "Presente"));
+    IColecao<IParticipacao>& lista = fabrica.createColecaoParticipacao();
+    lista.add(fabrica.createParticipacao(7, "Presente"));
+    lista.add(fabrica.createParticipacao(8, "Presente"));
     bool gravou = presenca.record(14, lista, idChefe);
     assert(!gravou && "atividade cancelada: record retorna false");
     assert(r.participationCount() == 0 && "atividade cancelada: nada e gravado");
@@ -658,22 +631,20 @@ static void testPresCancelada() {
  * @return Nada (void).
  */
 static void testPresSessaoJovem() {
-    IRepositorio& r = Repositorio::instance();
+    IRepositorio& r = fabrica.repositorio();
     r.clear();
-    Usuario jovem(7, DadosUsuario("Ana", Data(2012, 5, 20), "UEL", "Jovem", 2));
+    IUsuario& jovem = fabrica.createUsuario(7, fabrica.createDadosUsuario("Ana", fabrica.createData(2012, 5, 20), "UEL", "Jovem", 2));
     r.addUser(jovem);
-    Atividade encerrada(12, DadosAtividade("Reuniao", Data(2026, 10, 3), "08:00", "Sede", "Reuniao", "Escoteiro"), 2, "Confirmada");
+    IAtividade& encerrada = fabrica.createAtividade(12, fabrica.createDadosAtividade("Reuniao", fabrica.createData(2026, 10, 3), "08:00", "Sede", "Reuniao", "Escoteiro"), 2, "Confirmada");
     encerrada.enroll(7);
     r.addActivity(encerrada);
-    Sessao sessaoJovem(jovem);
-    ServicoPresenca presencaConcreto{Repositorio::instance()};
-    IServicoPresenca& presenca = presencaConcreto;
+    ISessao& sessaoJovem = fabrica.createSessao(jovem);
+    IServicoPresenca& presenca = fabrica.createServicoPresenca();
     int idJovem = presenca.add(sessaoJovem);
-    Colecao<IUsuario, Usuario> resultadoUsuario2Concreta;
-    IColecao<IUsuario>& resultadoUsuario2 = resultadoUsuario2Concreta;
+    IColecao<IUsuario>& resultadoUsuario2 = fabrica.createColecaoUsuario();
     presenca.listMembers(12, resultadoUsuario2, idJovem);
     assert(resultadoUsuario2.size() == 0 && "sessao de Jovem: listMembers vazio");
-    bool gravou = presenca.record(12, Participacao(7, "Presente"), idJovem);
+    bool gravou = presenca.record(12, fabrica.createParticipacao(7, "Presente"), idJovem);
     assert(!gravou && "sessao de Jovem: record retorna false");
     assert(r.participationCount() == 0 && "sessao de Jovem: nada e gravado");
 }
@@ -704,19 +675,18 @@ static bool pertoDe(double a, double b) {
  * fora do período (atividade 5) e outro em atividade cancelada (atividade 6).
  */
 struct CenarioHistorico {
-    Usuario dirigente{1, DadosUsuario("Dirigente", Data(1980, 1, 1), "UEL", "Dirigente da UEL", 0)};
-    Usuario carlos{2, DadosUsuario("Carlos", Data(1980, 1, 1), "UEL", "Chefe Escotista", 2)};
-    Usuario dora{4, DadosUsuario("Dora", Data(1980, 1, 1), "UEL", "Chefe Escotista", 3)};
-    Usuario ana{7, DadosUsuario("Ana", Data(2012, 5, 20), "UEL", "Jovem", 2)};
-    Usuario beto{8, DadosUsuario("Beto", Data(2012, 6, 1), "UEL", "Jovem", 2)};
-    Usuario caio{9, DadosUsuario("Caio", Data(2012, 7, 1), "UEL", "Jovem", 3)};
-    Sessao sessaoDirigente{dirigente};
-    Sessao sessaoCarlos{carlos};
-    Sessao sessaoDora{dora};
-    Sessao sessaoAna{ana};
-    Sessao sessaoBeto{beto};
-    ServicoPresenca presencaConcreto{Repositorio::instance()};
-    IServicoPresenca& presenca = presencaConcreto;
+    IUsuario& dirigente = fabrica.createUsuario(1, fabrica.createDadosUsuario("Dirigente", fabrica.createData(1980, 1, 1), "UEL", "Dirigente da UEL", 0));
+    IUsuario& carlos = fabrica.createUsuario(2, fabrica.createDadosUsuario("Carlos", fabrica.createData(1980, 1, 1), "UEL", "Chefe Escotista", 2));
+    IUsuario& dora = fabrica.createUsuario(4, fabrica.createDadosUsuario("Dora", fabrica.createData(1980, 1, 1), "UEL", "Chefe Escotista", 3));
+    IUsuario& ana = fabrica.createUsuario(7, fabrica.createDadosUsuario("Ana", fabrica.createData(2012, 5, 20), "UEL", "Jovem", 2));
+    IUsuario& beto = fabrica.createUsuario(8, fabrica.createDadosUsuario("Beto", fabrica.createData(2012, 6, 1), "UEL", "Jovem", 2));
+    IUsuario& caio = fabrica.createUsuario(9, fabrica.createDadosUsuario("Caio", fabrica.createData(2012, 7, 1), "UEL", "Jovem", 3));
+    ISessao& sessaoDirigente = fabrica.createSessao(dirigente);
+    ISessao& sessaoCarlos = fabrica.createSessao(carlos);
+    ISessao& sessaoDora = fabrica.createSessao(dora);
+    ISessao& sessaoAna = fabrica.createSessao(ana);
+    ISessao& sessaoBeto = fabrica.createSessao(beto);
+    IServicoPresenca& presenca = fabrica.createServicoPresenca();
     int idDirigente, idCarlos, idDora, idAna, idBeto;
 
     /**
@@ -729,9 +699,9 @@ struct CenarioHistorico {
      * @param situacao Situação da atividade (Confirmada, Realizada ou Cancelada).
      */
     static void guardar(int idAtividade, int dia, int mes, int idSecao, const string& situacao) {
-        Atividade atividade(idAtividade, DadosAtividade("Reuniao", Data(2026, mes, dia), "08:00", "Sede", "Reuniao", "Escoteiro"),
+        IAtividade& atividade = fabrica.createAtividade(idAtividade, fabrica.createDadosAtividade("Reuniao", fabrica.createData(2026, mes, dia), "08:00", "Sede", "Reuniao", "Escoteiro"),
                             idSecao, situacao);
-        Repositorio::instance().addActivity(atividade);
+        fabrica.repositorio().addActivity(atividade);
     }
     /**
      * @brief Grava no Repositório a participação de um jovem em uma atividade.
@@ -741,19 +711,18 @@ struct CenarioHistorico {
      * @param situacao Situação da participação (Presente, Ausente ou Atraso).
      */
     static void registrar(int idAtividade, int idJovem, const string& situacao) {
-        Participacao participacao(idJovem, situacao);
+        IParticipacao& participacao = fabrica.createParticipacao(idJovem, situacao);
         participacao.attach(idAtividade, time(nullptr));
-        Colecao<IParticipacao, Participacao> loteConcreta;
-        IColecao<IParticipacao>& lote = loteConcreta;
+        IColecao<IParticipacao>& lote = fabrica.createColecaoParticipacao();
         lote.add(participacao);
-        Repositorio::instance().addParticipation(lote);
+        fabrica.repositorio().addParticipation(lote);
     }
 
     /**
      * @brief Monta o cenário: limpa o Repositório, grava usuários, atividades e participações e registra as sessões no serviço.
      */
     CenarioHistorico() {
-        IRepositorio& r = Repositorio::instance();
+        IRepositorio& r = fabrica.repositorio();
         r.clear();
         r.addUser(dirigente);
         r.addUser(carlos);
@@ -790,8 +759,8 @@ struct CenarioHistorico {
      * @param idSecao Identificador da seção consultada; 0 significa nenhuma seção.
      * @return Filtro do histórico para outubro de 2026.
      */
-    FiltroHistorico outubro(int idIntegrante = 0, int idSecao = 0) const {
-        return FiltroHistorico(Data(2026, 10, 1), Data(2026, 10, 31), idIntegrante, idSecao);
+    IFiltroHistorico& outubro(int idIntegrante = 0, int idSecao = 0) const {
+        return fabrica.createFiltroHistorico(fabrica.createData(2026, 10, 1), fabrica.createData(2026, 10, 31), idIntegrante, idSecao);
     }
 };
 
@@ -803,11 +772,10 @@ struct CenarioHistorico {
  */
 static void testHistCT01Ana() {
     CenarioHistorico c;
-    Colecao<IParticipacao, Participacao> historicoConcreta;
-    IColecao<IParticipacao>& historico = historicoConcreta;
+    IColecao<IParticipacao>& historico = fabrica.createColecaoParticipacao();
     c.presenca.query(c.outubro(), historico, c.idAna);
     assert(historico.size() == 4 && "CT-01: query traz os 4 registros de outubro");
-    for (Iterador<IParticipacao> i(&historico); i.hasNext(); ) {
+    for (IIterador<IParticipacao>& i = fabrica.createIteradorParticipacao(historico); i.hasNext(); ) {
         const IParticipacao& p = i.next();   // avanca o iterador FORA do assert
         assert(p.memberId() == 7 && "CT-01: so registros da Ana");
     }
@@ -815,8 +783,7 @@ static void testHistCT01Ana() {
     bool ok = c.presenca.attendancePercentage(c.outubro(), percentual, c.idAna);
     assert(ok && "CT-01: attendancePercentage retorna true");
     assert(pertoDe(percentual, 75.0) && "CT-01: 3 comparecimentos (Presente + Atraso) em 4 = 75,0");
-    Colecao<IParticipacao, Participacao> explicitoConcreta;
-    IColecao<IParticipacao>& explicito = explicitoConcreta;
+    IColecao<IParticipacao>& explicito = fabrica.createColecaoParticipacao();
     c.presenca.query(c.outubro(7), explicito, c.idAna);
     assert(explicito.size() == 4 && "CT-01: informar o proprio id da Ana traz o mesmo historico");
 }
@@ -830,8 +797,7 @@ static void testHistCT01Ana() {
 static void testHistCT02AnaNaoVeOutro() {
     CenarioHistorico c;
     double percentual = -1;
-    Colecao<IParticipacao, Participacao> resultadoParticipacao1Concreta;
-    IColecao<IParticipacao>& resultadoParticipacao1 = resultadoParticipacao1Concreta;
+    IColecao<IParticipacao>& resultadoParticipacao1 = fabrica.createColecaoParticipacao();
     c.presenca.query(c.outubro(8), resultadoParticipacao1, c.idAna);
     assert(resultadoParticipacao1.size() == 0 && "CT-02: Colecao vazia para outro integrante");
     bool ok = c.presenca.attendancePercentage(c.outubro(8), percentual, c.idAna);
@@ -847,16 +813,14 @@ static void testHistCT02AnaNaoVeOutro() {
  */
 static void testHistDirigenteSecao() {
     CenarioHistorico c;
-    Colecao<IParticipacao, Participacao> historicoConcreta;
-    IColecao<IParticipacao>& historico = historicoConcreta;
+    IColecao<IParticipacao>& historico = fabrica.createColecaoParticipacao();
     c.presenca.query(c.outubro(0, 2), historico, c.idDirigente);
     assert(historico.size() == 6 && "Dirigente: secao 2 devolve os 6 registros de outubro (Ana e Beto)");
     double percentual = 0;
     bool ok = c.presenca.attendancePercentage(c.outubro(0, 2), percentual, c.idDirigente);
     assert(ok && "Dirigente: attendancePercentage da secao retorna true");
     assert(pertoDe(percentual, 400.0 / 6.0) && "Dirigente: percentual da secao 2 inteira (4 de 6)");
-    Colecao<IParticipacao, Participacao> resultadoParticipacao2Concreta;
-    IColecao<IParticipacao>& resultadoParticipacao2 = resultadoParticipacao2Concreta;
+    IColecao<IParticipacao>& resultadoParticipacao2 = fabrica.createColecaoParticipacao();
     c.presenca.query(c.outubro(9), resultadoParticipacao2, c.idDirigente);
     assert(resultadoParticipacao2.size() == 1 && "Dirigente: consulta Jovem de qualquer secao");
 }
@@ -870,21 +834,18 @@ static void testHistDirigenteSecao() {
 static void testHistChefeOutraSecao() {
     CenarioHistorico c;
     double percentual = -1;
-    Colecao<IParticipacao, Participacao> resultadoParticipacao3Concreta;
-    IColecao<IParticipacao>& resultadoParticipacao3 = resultadoParticipacao3Concreta;
+    IColecao<IParticipacao>& resultadoParticipacao3 = fabrica.createColecaoParticipacao();
     c.presenca.query(c.outubro(9), resultadoParticipacao3, c.idCarlos);
     assert(resultadoParticipacao3.size() == 0 && "Chefe: Jovem de outra secao, Colecao vazia");
     bool okJovem = c.presenca.attendancePercentage(c.outubro(9), percentual, c.idCarlos);
     assert(!okJovem && "Chefe: Jovem de outra secao, percentual false");
-    Colecao<IParticipacao, Participacao> resultadoParticipacao4Concreta;
-    IColecao<IParticipacao>& resultadoParticipacao4 = resultadoParticipacao4Concreta;
+    IColecao<IParticipacao>& resultadoParticipacao4 = fabrica.createColecaoParticipacao();
     c.presenca.query(c.outubro(0, 3), resultadoParticipacao4, c.idCarlos);
     assert(resultadoParticipacao4.size() == 0 && "Chefe: outra secao, Colecao vazia");
     bool okSecao = c.presenca.attendancePercentage(c.outubro(0, 3), percentual, c.idCarlos);
     assert(!okSecao && "Chefe: outra secao, percentual false");
     assert(pertoDe(percentual, -1) && "Chefe: o percentual nao e alterado nas recusas");
-    Colecao<IParticipacao, Participacao> resultadoParticipacao5Concreta;
-    IColecao<IParticipacao>& resultadoParticipacao5 = resultadoParticipacao5Concreta;
+    IColecao<IParticipacao>& resultadoParticipacao5 = fabrica.createColecaoParticipacao();
     c.presenca.query(c.outubro(0, 2), resultadoParticipacao5, c.idCarlos);
     assert(resultadoParticipacao5.size() == 6 && "Chefe da propria secao: consulta a secao (6 registros)");
     bool okProprio = c.presenca.attendancePercentage(c.outubro(7), percentual, c.idCarlos);
@@ -900,20 +861,17 @@ static void testHistChefeOutraSecao() {
 static void testHistAlvoNaoJovem() {
     CenarioHistorico c;
     double percentual = -1;
-    Colecao<IParticipacao, Participacao> resultadoParticipacao6Concreta;
-    IColecao<IParticipacao>& resultadoParticipacao6 = resultadoParticipacao6Concreta;
+    IColecao<IParticipacao>& resultadoParticipacao6 = fabrica.createColecaoParticipacao();
     c.presenca.query(c.outubro(2), resultadoParticipacao6, c.idDirigente);
     assert(resultadoParticipacao6.size() == 0 && "alvo Chefe: Dirigente recebe Colecao vazia");
     bool okChefe = c.presenca.attendancePercentage(c.outubro(2), percentual, c.idDirigente);
     assert(!okChefe && "alvo Chefe: Dirigente recebe false");
-    Colecao<IParticipacao, Participacao> resultadoParticipacao7Concreta;
-    IColecao<IParticipacao>& resultadoParticipacao7 = resultadoParticipacao7Concreta;
+    IColecao<IParticipacao>& resultadoParticipacao7 = fabrica.createColecaoParticipacao();
     c.presenca.query(c.outubro(1), resultadoParticipacao7, c.idDirigente);
     assert(resultadoParticipacao7.size() == 0 && "alvo Dirigente: Colecao vazia");
     bool okDirigente = c.presenca.attendancePercentage(c.outubro(1), percentual, c.idDirigente);
     assert(!okDirigente && "alvo Dirigente: percentual false");
-    Colecao<IParticipacao, Participacao> resultadoParticipacao8Concreta;
-    IColecao<IParticipacao>& resultadoParticipacao8 = resultadoParticipacao8Concreta;
+    IColecao<IParticipacao>& resultadoParticipacao8 = fabrica.createColecaoParticipacao();
     c.presenca.query(c.outubro(2), resultadoParticipacao8, c.idCarlos);
     assert(resultadoParticipacao8.size() == 0 && "alvo Chefe: Chefe recebe Colecao vazia");
     bool okChefeChefe = c.presenca.attendancePercentage(c.outubro(2), percentual, c.idCarlos);
@@ -928,9 +886,8 @@ static void testHistAlvoNaoJovem() {
 static void testHistSemRegistros() {
     CenarioHistorico c;
     double percentual = -1;
-    FiltroHistorico novembro(Data(2026, 11, 1), Data(2026, 11, 30));
-    Colecao<IParticipacao, Participacao> resultadoParticipacao9Concreta;
-    IColecao<IParticipacao>& resultadoParticipacao9 = resultadoParticipacao9Concreta;
+    IFiltroHistorico& novembro = fabrica.createFiltroHistorico(fabrica.createData(2026, 11, 1), fabrica.createData(2026, 11, 30));
+    IColecao<IParticipacao>& resultadoParticipacao9 = fabrica.createColecaoParticipacao();
     c.presenca.query(novembro, resultadoParticipacao9, c.idAna);
     assert(resultadoParticipacao9.size() == 0 && "sem registros no periodo: Colecao vazia");
     bool ok = c.presenca.attendancePercentage(novembro, percentual, c.idAna);
@@ -947,15 +904,13 @@ static void testHistSemRegistros() {
 static void testHistCancelada() {
     CenarioHistorico c;
     double percentual = -1;
-    FiltroHistorico dia31(Data(2026, 10, 31), Data(2026, 10, 31));
-    Colecao<IParticipacao, Participacao> resultadoParticipacao10Concreta;
-    IColecao<IParticipacao>& resultadoParticipacao10 = resultadoParticipacao10Concreta;
+    IFiltroHistorico& dia31 = fabrica.createFiltroHistorico(fabrica.createData(2026, 10, 31), fabrica.createData(2026, 10, 31));
+    IColecao<IParticipacao>& resultadoParticipacao10 = fabrica.createColecaoParticipacao();
     c.presenca.query(dia31, resultadoParticipacao10, c.idAna);
     assert(resultadoParticipacao10.size() == 0 && "atividade cancelada nao entra na consulta");
     bool ok = c.presenca.attendancePercentage(dia31, percentual, c.idAna);
     assert(!ok && "atividade cancelada nao entra na contagem (percentual false)");
-    Colecao<IParticipacao, Participacao> resultadoParticipacao11Concreta;
-    IColecao<IParticipacao>& resultadoParticipacao11 = resultadoParticipacao11Concreta;
+    IColecao<IParticipacao>& resultadoParticipacao11 = fabrica.createColecaoParticipacao();
     c.presenca.query(c.outubro(), resultadoParticipacao11, c.idAna);
     assert(resultadoParticipacao11.size() == 4 && "atividade cancelada nao altera o historico de outubro");
 }
@@ -969,22 +924,19 @@ static void testHistCancelada() {
 static void testHistSessaoInexistente() {
     CenarioHistorico c;
     double percentual = -1;
-    Colecao<IParticipacao, Participacao> resultadoParticipacao12Concreta;
-    IColecao<IParticipacao>& resultadoParticipacao12 = resultadoParticipacao12Concreta;
+    IColecao<IParticipacao>& resultadoParticipacao12 = fabrica.createColecaoParticipacao();
     c.presenca.query(c.outubro(), resultadoParticipacao12, 999);
     assert(resultadoParticipacao12.size() == 0 && "sessao inexistente: Colecao vazia");
     bool okInexistente = c.presenca.attendancePercentage(c.outubro(), percentual, 999);
     assert(!okInexistente && "sessao inexistente: percentual false");
     bool removida = c.presenca.remove(c.idAna);
     assert(removida && "(preparo) remove de sessao existente retorna true");
-    Colecao<IParticipacao, Participacao> resultadoParticipacao13Concreta;
-    IColecao<IParticipacao>& resultadoParticipacao13 = resultadoParticipacao13Concreta;
+    IColecao<IParticipacao>& resultadoParticipacao13 = fabrica.createColecaoParticipacao();
     c.presenca.query(c.outubro(), resultadoParticipacao13, c.idAna);
     assert(resultadoParticipacao13.size() == 0 && "sessao removida: Colecao vazia");
     bool okRemovida = c.presenca.attendancePercentage(c.outubro(), percentual, c.idAna);
     assert(!okRemovida && "sessao removida: percentual false");
-    Colecao<IParticipacao, Participacao> resultadoParticipacao14Concreta;
-    IColecao<IParticipacao>& resultadoParticipacao14 = resultadoParticipacao14Concreta;
+    IColecao<IParticipacao>& resultadoParticipacao14 = fabrica.createColecaoParticipacao();
     c.presenca.query(c.outubro(0, 2), resultadoParticipacao14, c.idCarlos);
     assert(resultadoParticipacao14.size() == 6 && "remover a sessao da Ana nao afeta as demais (Carlos)");
 }
@@ -994,21 +946,21 @@ static void testHistSessaoInexistente() {
  * @brief Reúne o serviço de presença e as sessões do Sistema, de dois Chefes Escotistas e de um Jovem para os testes de alertas.
  */
 struct CenarioAlertas {
-    Usuario sistema, carlos, outroChefe, jovem;
-    Sessao sessaoSistema, sessaoCarlos, sessaoOutroChefe, sessaoJovem;
-    ServicoPresenca presencaConcreto{Repositorio::instance()};
-    IServicoPresenca& presenca = presencaConcreto;
+    IUsuario &sistema, &carlos, &outroChefe, &jovem;
+    ISessao &sessaoSistema, &sessaoCarlos, &sessaoOutroChefe, &sessaoJovem;
+    IServicoPresenca& presenca = fabrica.createServicoPresenca();
     int idSistema, idCarlos, idOutroChefe, idJovem;
     /**
      * @brief Limpa o repositório, insere os dois Chefes e o Jovem e registra as quatro sessões no serviço de presença.
      */
     CenarioAlertas()
-        : sistema(0, DadosUsuario("Sistema", Data(1980, 1, 1), "UEL", "Sistema", 0)),
-          carlos(2, DadosUsuario("Carlos", Data(1980, 1, 1), "UEL", "Chefe Escotista", 2)),
-          outroChefe(4, DadosUsuario("Outro Chefe", Data(1980, 1, 1), "UEL", "Chefe Escotista", 3)),
-          jovem(7, DadosUsuario("Ana", Data(2012, 5, 20), "UEL", "Jovem", 2)),
-          sessaoSistema(sistema), sessaoCarlos(carlos), sessaoOutroChefe(outroChefe), sessaoJovem(jovem) {
-        IRepositorio& repositorio = Repositorio::instance();
+        : sistema(fabrica.createUsuario(0, fabrica.createDadosUsuario("Sistema", fabrica.createData(1980, 1, 1), "UEL", "Sistema", 0))),
+          carlos(fabrica.createUsuario(2, fabrica.createDadosUsuario("Carlos", fabrica.createData(1980, 1, 1), "UEL", "Chefe Escotista", 2))),
+          outroChefe(fabrica.createUsuario(4, fabrica.createDadosUsuario("Outro Chefe", fabrica.createData(1980, 1, 1), "UEL", "Chefe Escotista", 3))),
+          jovem(fabrica.createUsuario(7, fabrica.createDadosUsuario("Ana", fabrica.createData(2012, 5, 20), "UEL", "Jovem", 2))),
+          sessaoSistema(fabrica.createSessao(sistema)), sessaoCarlos(fabrica.createSessao(carlos)),
+          sessaoOutroChefe(fabrica.createSessao(outroChefe)), sessaoJovem(fabrica.createSessao(jovem)) {
+        IRepositorio& repositorio = fabrica.repositorio();
         repositorio.clear();
         repositorio.addUser(carlos);
         repositorio.addUser(outroChefe);
@@ -1027,26 +979,23 @@ struct CenarioAlertas {
  */
 static void testAlertasCT01GerarEConsultar() {
     CenarioAlertas c;
-    Repositorio::instance().addJustification(Justificativa(20, 7, 12, 2));
+    fabrica.repositorio().addJustification(fabrica.createJustificativa(20, 7, 12, 2));
     bool rodou = c.presenca.generatePendingAlerts(c.idSistema);
     assert(rodou && "Alertas CT-01: a rotina executada pela sessao do Sistema retorna true");
-    Colecao<IAlerta, Alerta> alertasConcreta;
-    IColecao<IAlerta>& alertas = alertasConcreta;
-    c.presenca.query(FiltroAlerta(), alertas, c.idCarlos);
+    IColecao<IAlerta>& alertas = fabrica.createColecaoAlerta();
+    c.presenca.query(fabrica.createFiltroAlerta(), alertas, c.idCarlos);
     assert(alertas.size() == 1 && "Alertas CT-01: a Colecao do Carlos tem 1 alerta");
-    Iterador<IAlerta> iterador(&alertas);
+    IIterador<IAlerta>& iterador = fabrica.createIteradorAlerta(alertas);
     assert(iterador.hasNext() && "Alertas CT-01: o iterador tem o alerta");
     const IAlerta& alerta = iterador.next();   // avanca o iterador FORA do assert
     assert(alerta.recipientId() == 2 && "Alertas CT-01: o destinatario e o Carlos");
     assert(alerta.justificationId() == 20 && "Alertas CT-01: o alerta indica a justificativa 20");
     assert(!iterador.hasNext() && "Alertas CT-01: nao ha segundo alerta");
-    Colecao<IAlerta, Alerta> resultadoAlerta1Concreta;
-    IColecao<IAlerta>& resultadoAlerta1 = resultadoAlerta1Concreta;
-    c.presenca.query(FiltroAlerta(), resultadoAlerta1, c.idOutroChefe);
+    IColecao<IAlerta>& resultadoAlerta1 = fabrica.createColecaoAlerta();
+    c.presenca.query(fabrica.createFiltroAlerta(), resultadoAlerta1, c.idOutroChefe);
     assert(resultadoAlerta1.size() == 0 && "Alertas CT-01: Chefe de outra secao nao recebe o aviso");
-    Colecao<IAlerta, Alerta> resultadoAlerta2Concreta;
-    IColecao<IAlerta>& resultadoAlerta2 = resultadoAlerta2Concreta;
-    c.presenca.query(FiltroAlerta(), resultadoAlerta2, c.idJovem);
+    IColecao<IAlerta>& resultadoAlerta2 = fabrica.createColecaoAlerta();
+    c.presenca.query(fabrica.createFiltroAlerta(), resultadoAlerta2, c.idJovem);
     assert(resultadoAlerta2.size() == 0 && "Alertas CT-01: o Jovem nao recebe alertas de Chefe");
 }
 
@@ -1056,17 +1005,15 @@ static void testAlertasCT01GerarEConsultar() {
  */
 static void testAlertasCT02SemDuplicar() {
     CenarioAlertas c;
-    IRepositorio& repositorio = Repositorio::instance();
-    repositorio.addJustification(Justificativa(20, 7, 12, 2));
+    IRepositorio& repositorio = fabrica.repositorio();
+    repositorio.addJustification(fabrica.createJustificativa(20, 7, 12, 2));
     bool primeira = c.presenca.generatePendingAlerts(c.idSistema);
-    Colecao<IAlerta, Alerta> antesConcreta;
-    IColecao<IAlerta>& antes = antesConcreta;
-    c.presenca.query(FiltroAlerta(), antes, c.idCarlos);
+    IColecao<IAlerta>& antes = fabrica.createColecaoAlerta();
+    c.presenca.query(fabrica.createFiltroAlerta(), antes, c.idCarlos);
     assert(primeira && antes.size() == 1 && "Alertas CT-02 (preparo): a primeira rotina gera 1 alerta");
     bool segunda = c.presenca.generatePendingAlerts(c.idSistema);
-    Colecao<IAlerta, Alerta> depoisConcreta;
-    IColecao<IAlerta>& depois = depoisConcreta;
-    c.presenca.query(FiltroAlerta(), depois, c.idCarlos);
+    IColecao<IAlerta>& depois = fabrica.createColecaoAlerta();
+    c.presenca.query(fabrica.createFiltroAlerta(), depois, c.idCarlos);
     assert(segunda && "Alertas CT-02: a rotina repetida retorna true");
     assert(depois.size() == 1 && "Alertas CT-02: continua 1 alerta na Colecao do Carlos");
     assert(repositorio.alertCount() == 1 && "Alertas CT-02: o Repositorio nao ganhou alerta duplicado");
@@ -1082,18 +1029,16 @@ static void testAlertasCT02JustificativaTratada() {
     string estados[] = {"Aceita", "Recusada"};
     for (const string& estado : estados) {
         CenarioAlertas c;
-        IRepositorio& repositorio = Repositorio::instance();
-        repositorio.addJustification(Justificativa(20, 7, 12, 2));
+        IRepositorio& repositorio = fabrica.repositorio();
+        repositorio.addJustification(fabrica.createJustificativa(20, 7, 12, 2));
         bool preparado = c.presenca.generatePendingAlerts(c.idSistema);
-        Colecao<IAlerta, Alerta> antesConcreta;
-        IColecao<IAlerta>& antes = antesConcreta;
-        c.presenca.query(FiltroAlerta(), antes, c.idCarlos);
+        IColecao<IAlerta>& antes = fabrica.createColecaoAlerta();
+        c.presenca.query(fabrica.createFiltroAlerta(), antes, c.idCarlos);
         assert(preparado && antes.size() == 1 && "Alertas CT-02 (preparo): o alerta existe enquanto a justificativa esta pendente");
         repositorio.justificationAt(0).setStatus(estado);   // o tratamento acontece fora desta API
         bool ok = c.presenca.generatePendingAlerts(c.idSistema);
-        Colecao<IAlerta, Alerta> depoisConcreta;
-        IColecao<IAlerta>& depois = depoisConcreta;
-        c.presenca.query(FiltroAlerta(), depois, c.idCarlos);
+        IColecao<IAlerta>& depois = fabrica.createColecaoAlerta();
+        c.presenca.query(fabrica.createFiltroAlerta(), depois, c.idCarlos);
         assert(ok && "Alertas CT-02: a rotina retorna true");
         assert(depois.size() == 0 && "Alertas CT-02: justificativa Aceita ou Recusada deixa a Colecao vazia");
     }
@@ -1105,17 +1050,16 @@ static void testAlertasCT02JustificativaTratada() {
  */
 static void testAlertasSemPendencias() {
     CenarioAlertas c;
-    IRepositorio& repositorio = Repositorio::instance();
+    IRepositorio& repositorio = fabrica.repositorio();
     bool semNada = c.presenca.generatePendingAlerts(c.idSistema);
     assert(semNada && "sem justificativas: a rotina retorna true");
     assert(repositorio.alertCount() == 0 && "sem justificativas: nenhum alerta e gerado");
-    repositorio.addJustification(Justificativa(21, 7, 12, 2, "Aceita"));
+    repositorio.addJustification(fabrica.createJustificativa(21, 7, 12, 2, "Aceita"));
     bool jaTratada = c.presenca.generatePendingAlerts(c.idSistema);
     assert(jaTratada && "justificativa ja tratada: a rotina retorna true");
     assert(repositorio.alertCount() == 0 && "justificativa ja tratada: nenhum alerta e gerado");
-    Colecao<IAlerta, Alerta> resultadoAlerta3Concreta;
-    IColecao<IAlerta>& resultadoAlerta3 = resultadoAlerta3Concreta;
-    c.presenca.query(FiltroAlerta(), resultadoAlerta3, c.idCarlos);
+    IColecao<IAlerta>& resultadoAlerta3 = fabrica.createColecaoAlerta();
+    c.presenca.query(fabrica.createFiltroAlerta(), resultadoAlerta3, c.idCarlos);
     assert(resultadoAlerta3.size() == 0 && "sem pendencias: Colecao do Carlos vazia");
 }
 
@@ -1125,8 +1069,8 @@ static void testAlertasSemPendencias() {
  */
 static void testAlertasSoSessaoDoSistema() {
     CenarioAlertas c;
-    IRepositorio& repositorio = Repositorio::instance();
-    repositorio.addJustification(Justificativa(20, 7, 12, 2));
+    IRepositorio& repositorio = fabrica.repositorio();
+    repositorio.addJustification(fabrica.createJustificativa(20, 7, 12, 2));
     bool comoChefe = c.presenca.generatePendingAlerts(c.idCarlos);
     bool comoJovem = c.presenca.generatePendingAlerts(c.idJovem);
     bool semSessao = c.presenca.generatePendingAlerts(999);
@@ -1191,5 +1135,5 @@ void runFunctionalTests() {
     executar("CT-02 justificativa tratada", testAlertasCT02JustificativaTratada);
     executar("sem pendencias", testAlertasSemPendencias);
     executar("rotina so na sessao do Sistema", testAlertasSoSessaoDoSistema);
-    Repositorio::instance().clear();
+    fabrica.repositorio().clear();
 }

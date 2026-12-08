@@ -1,6 +1,8 @@
 #include "moduloConcre/Menu.h"
+#include "moduloConcre/Fabrica.h"
 
 int main() {
-    menu();
+    Fabrica fabrica;
+    menu(fabrica);
     return 0;
 }

@@ -1,17 +1,13 @@
 #include "Menu.h"
-#include "Repositorio.h"
 #include <iostream>
 #include <string>
 #include <exception>
-#include "Usuario.h"
-#include "Entrada.h"
-#include "ServicoUsuarios.h"
-#include "ServicoAtividades.h"
-#include "ServicoPresenca.h"
-#include "Colecao.h"
-#include "Entidades.h"
+#include "../../include/IFabrica.h"
 
 using namespace std;
+
+// O menu so conhece a interface IFabrica; a fabrica concreta e entregue por quem chama menu().
+static IFabrica* fabrica = nullptr;
 
 // Le uma linha de texto.
 /**
@@ -46,29 +42,29 @@ int numero(const char* pergunta) {
  * @brief Solicita ano, mês e dia pelo console.
  * @return Objeto Data criado com os valores lidos, sem validar a data.
  */
-Data data() {
+const IData& data() {
     int ano = numero("Ano: ");
     int mes = numero("Mes: ");
     int dia = numero("Dia: ");
-    return Data(ano, mes, dia);
+    return fabrica->createData(ano, mes, dia);
 }
 
 /**
  * @brief Lê os dados necessários para o cadastro de um usuário.
  * @return DadosUsuario com os valores lidos ou um objeto padrão se a opção de papel ou a seção for inválida.
  */
-DadosUsuario dadosUsuario() {
+const IDadosUsuario& dadosUsuario() {
     string nome = texto("Nome: ");
     cout << "Data de nascimento\n";
-    Data nascimento = data();
+    const IData& nascimento = data();
     string vinculo = texto("Vinculo: ");
     cout << "1 Jovem\n2 Chefe Escotista\n3 Dirigente da UEL\n";
     int opcao = numero("Papel: ");
     int secao = numero("ID da secao (0 para dirigente sem secao): ");
     if (opcao < 1 || opcao > 3 || secao < 0 || (opcao != 3 && secao == 0))
-        return DadosUsuario();
+        return fabrica->createDadosUsuario();
     const string papeis[] = {"Jovem", "Chefe Escotista", "Dirigente da UEL"};
-    return DadosUsuario(nome, nascimento, vinculo, papeis[opcao - 1], secao);
+    return fabrica->createDadosUsuario(nome, nascimento, vinculo, papeis[opcao - 1], secao);
 }
 
 /**
@@ -80,13 +76,13 @@ DadosUsuario dadosUsuario() {
 bool cadastrarAtividade(IServicoAtividades& atividades, int idChefeAtividades) {
     try {
         string titulo = texto("Titulo: ");
-        Data dia = data();
+        const IData& dia = data();
         string horario = texto("Horario HH:MM: ");
         string local = texto("Local: ");
         string tipo = texto("Tipo: ");
         string ramo = texto("Ramo: ");
-        Atividade reuniao;
-        if (atividades.registrar(DadosAtividade(titulo, dia, horario, local, tipo, ramo), reuniao, idChefeAtividades)) {
+        IAtividade& reuniao = fabrica->createAtividade();
+        if (atividades.registrar(fabrica->createDadosAtividade(titulo, dia, horario, local, tipo, ramo), reuniao, idChefeAtividades)) {
             cout << "Atividade cadastrada. ID: " << reuniao.id() << '\n';
             return true;
         }
@@ -106,11 +102,10 @@ bool cadastrarAtividade(IServicoAtividades& atividades, int idChefeAtividades) {
  */
 bool listarAtividades(IServicoAtividades& atividades, int idChefeAtividades) {
     try {
-        Colecao<IAtividade, Atividade> listaConcreta;
-        IColecao<IAtividade>& lista = listaConcreta;
-        atividades.query(FiltroAtividade(Data(1, 1, 1), Data(9999, 12, 31)), lista, idChefeAtividades);
+        IColecao<IAtividade>& lista = fabrica->createColecaoAtividade();
+        atividades.query(fabrica->createFiltroAtividade(fabrica->createData(1, 1, 1), fabrica->createData(9999, 12, 31)), lista, idChefeAtividades);
         cout << lista.size() << " atividade(s)\n";
-        for (Iterador<IAtividade> i(&lista); i.hasNext();) {
+        for (IIterador<IAtividade>& i = fabrica->createIteradorAtividade(lista); i.hasNext();) {
             const IAtividade& a = i.next();
             const IData& d = a.details().date();
             cout << a.id() << " - " << a.details().title() << " - "
@@ -133,21 +128,19 @@ bool listarAtividades(IServicoAtividades& atividades, int idChefeAtividades) {
 bool registrarPresenca(IServicoPresenca& presenca, int idChefePresenca) {
     try {
         int idAtividade = numero("ID da atividade: ");
-        Colecao<IUsuario, Usuario> integrantesConcreta;
-        IColecao<IUsuario>& integrantes = integrantesConcreta;
+        IColecao<IUsuario>& integrantes = fabrica->createColecaoUsuario();
         if (!presenca.listMembers(idAtividade, integrantes, idChefePresenca) || integrantes.size() == 0) {
             cout << "Atividade nao encontrada, de outra secao ou sem integrantes inscritos.\n";
             return false;
         }
         const string situacoes[] = {"Presente", "Ausente", "Atraso"};
-        Colecao<IParticipacao, Participacao> marcacoesConcreta;
-        IColecao<IParticipacao>& marcacoes = marcacoesConcreta;
-        for (Iterador<IUsuario> i(&integrantes); i.hasNext();) {
+        IColecao<IParticipacao>& marcacoes = fabrica->createColecaoParticipacao();
+        for (IIterador<IUsuario>& i = fabrica->createIteradorUsuario(integrantes); i.hasNext();) {
             const IUsuario& jovem = i.next();
             cout << jovem.id() << " - " << jovem.details().name() << '\n';
             int opcao = numero("1 Presente, 2 Ausente, 3 Atraso, 0 sem marcacao: ");
             if (opcao >= 1 && opcao <= 3)
-                marcacoes.add(Participacao(jovem.id(), situacoes[opcao - 1]));
+                marcacoes.add(fabrica->createParticipacao(jovem.id(), situacoes[opcao - 1]));
         }
         if (marcacoes.size() == 0) {
             cout << "Nenhuma marcacao informada.\n";
@@ -179,23 +172,22 @@ bool consultarHistorico(IServicoPresenca& presenca, int idDirigentePresenca) {
     try {
         int membro = numero("ID do jovem: ");
         cout << "Inicio do periodo\n";
-        Data inicio = data();
+        const IData& inicio = data();
         cout << "Fim do periodo\n";
-        Data fim = data();
+        const IData& fim = data();
         if (!inicio.valid() || !fim.valid()) {
             cout << "Data invalida.\n";
             return false;
         }
-        FiltroHistorico filtro(inicio, fim, membro);
-        Colecao<IParticipacao, Participacao> historicoConcreta;
-        IColecao<IParticipacao>& historico = historicoConcreta;
+        IFiltroHistorico& filtro = fabrica->createFiltroHistorico(inicio, fim, membro);
+        IColecao<IParticipacao>& historico = fabrica->createColecaoParticipacao();
         presenca.query(filtro, historico, idDirigentePresenca);
         double percentual;
         if (!presenca.attendancePercentage(filtro, percentual, idDirigentePresenca)) {
             cout << "Sem registros no periodo ou consulta recusada.\n";
             return false;
         }
-        for (Iterador<IParticipacao> i(&historico); i.hasNext();) {
+        for (IIterador<IParticipacao>& i = fabrica->createIteradorParticipacao(historico); i.hasNext();) {
             const IParticipacao& registro = i.next();
             cout << "Atividade " << registro.activityId() << ": " << registro.status() << '\n';
         }
@@ -210,20 +202,18 @@ bool consultarHistorico(IServicoPresenca& presenca, int idDirigentePresenca) {
 /**
  * @brief Inicializa os serviços e exibe o menu de console até a opção Sair.
  */
-void menu() {
-    Usuario dirigente(1, DadosUsuario("Dirigente da UEL", Data(1980, 1, 1), "UEL", "Dirigente da UEL", 0));
-    Sessao sessaoDirigente(dirigente);
-    Usuario carlos(2, DadosUsuario("Chefe Escotista", Data(1980, 1, 1), "UEL", "Chefe Escotista", 2));
-    Sessao sessaoChefe(carlos);
-    ServicoAtividades atividadesConcreto{Repositorio::instance()};
-    IServicoAtividades& atividades = atividadesConcreto;
+void menu(IFabrica& fabricaRecebida) {
+    fabrica = &fabricaRecebida;
+    IUsuario& dirigente = fabrica->createUsuario(1, fabrica->createDadosUsuario("Dirigente da UEL", fabrica->createData(1980, 1, 1), "UEL", "Dirigente da UEL", 0));
+    ISessao& sessaoDirigente = fabrica->createSessao(dirigente);
+    IUsuario& carlos = fabrica->createUsuario(2, fabrica->createDadosUsuario("Chefe Escotista", fabrica->createData(1980, 1, 1), "UEL", "Chefe Escotista", 2));
+    ISessao& sessaoChefe = fabrica->createSessao(carlos);
+    IServicoAtividades& atividades = fabrica->createServicoAtividades();
     int idChefeAtividades = atividades.add(sessaoChefe);
-    ServicoPresenca presencaConcreto{Repositorio::instance()};
-    IServicoPresenca& presenca = presencaConcreto;
+    IServicoPresenca& presenca = fabrica->createServicoPresenca();
     int idChefePresenca = presenca.add(sessaoChefe);
     int idDirigentePresenca = presenca.add(sessaoDirigente);
-    ServicoUsuarios usuariosConcreto{Repositorio::instance()};
-    IServicoUsuarios& usuarios = usuariosConcreto;
+    IServicoUsuarios& usuarios = fabrica->createServicoUsuarios();
     int idDirigenteUsuarios = usuarios.add(sessaoDirigente);
     cout << "Azimute - cadastrar usuario.\n";
     while (true) {
@@ -234,8 +224,8 @@ void menu() {
                 return;
             case 1: {
                 try {
-                    DadosUsuario dados = dadosUsuario();
-                    Usuario ana;
+                    const IDadosUsuario& dados = dadosUsuario();
+                    IUsuario& ana = fabrica->createUsuario();
                     if (usuarios.registrar(dados, ana, idDirigenteUsuarios))
                         cout << "Usuario cadastrado. ID: " << ana.id() << '\n';
                     else
