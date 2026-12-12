@@ -56,6 +56,8 @@ public:
      * @param regra Regra a ser aplicada em registrar().
      */    
     void add(const IRegra<IDadosAtividade>& regra) override;
+    bool substituirRegra(const IRegra<IDadosAtividade>& anterior,
+                         const IRegra<IDadosAtividade>& nova) override;
 private:
     IRepositorio& repositorio;
     bool queryInto(const IFiltroAtividade& filtro, IColecao<IAtividade>& resultado, int idSessao);

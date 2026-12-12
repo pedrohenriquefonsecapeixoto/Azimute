@@ -9,9 +9,6 @@
 template <class T>
 class IRegra {
 public:
-    /** @brief Inicializa a parte comum de uma regra. */
-    IRegra() {}
-
     /** @brief Permite destruir uma implementação derivada pelo tipo base. */
     virtual ~IRegra() {}
 
@@ -22,8 +19,6 @@ public:
      */
     virtual bool allows(const T& dados) const = 0; // true = aceita
 private:
-    // Copia proibida: declarada e nunca implementada.
-    IRegra(const IRegra&);
     IRegra& operator=(const IRegra&);
 };
 

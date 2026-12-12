@@ -103,6 +103,13 @@ Execute os comandos na pasta onde está o `Makefile`.
 | `mingw32-make run` | Compila tudo e abre a tela. O comando já aponta para o Qt, então não precisa copiar as DLLs do Qt. |
 | `mingw32-make build` | Só compila (gera `negocio.dll`, `telas.dll`, `banco.dll` e `Tela.exe` em `bin/`). |
 
+### Abrir a tela sem recompilar no Windows
+
+O comando `runExec` abre o `bin/Tela.exe` já compilado. Basta ter o `mingw32-make` disponível no terminal. Não é preciso instalar o Qt.
+
+1. Na primeira execução, extraia o conteúdo de `bin/dependencias-bin.zip` diretamente em `bin/`. As DLLs e as pastas `platforms/` e `sqldrivers/` devem ficar ao lado de `Tela.exe`.
+2. Na raiz do projeto, onde está o `Makefile`, execute `mingw32-make runExec`.
+
 ### Gerar cada parte
 
 | Comando | O que faz |

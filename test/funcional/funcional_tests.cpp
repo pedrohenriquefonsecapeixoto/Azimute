@@ -259,22 +259,6 @@ static void testAtvSessaoNaoChefe() {
     assert(fabrica.repositorio().activityCount() == 0 && "sessao de Jovem: nenhuma atividade e criada");
 }
 
-/**
- * @brief Regra do cliente usada no teste: recusa atividades do tipo "Acampamento".
- * Atributos: nenhum.
- */
-class RegraSemAcampamento : public IRegra<IDadosAtividade> {
-public:
-    /**
-     * @brief Decide se os dados de uma atividade são aceitos pela regra.
-     *
-     * @param dados Dados da atividade que se deseja cadastrar.
-     * @return false se o tipo for "Acampamento"; true para qualquer outro tipo.
-     */
-    bool allows(const IDadosAtividade& dados) const override { 
-        return dados.type() != "Acampamento"; 
-    }
-};
 
 /**
  * @brief Teste do cadastro de atividade com uma Regra do cliente que recusa o tipo "Acampamento".
@@ -287,14 +271,24 @@ static void testAtvRegraDoCliente() {
     ISessao& sessaoChefe = fabrica.createSessao(chefe);
     IServicoAtividades& atividades = fabrica.createServicoAtividades();
     int idChefe = atividades.add(sessaoChefe);
-    RegraSemAcampamento regra;
+    class RegraSemAcampamento : public IRegra<IDadosAtividade> {
+    public:
+        bool allows(const IDadosAtividade& dados) const override {
+            const auto tipo = dados.type();
+            return tipo == "Reunião" || tipo == "Atividade" || tipo == "Evento";
+        }
+    };
+    static const RegraSemAcampamento regra;
     atividades.add(regra);
     IAtividade& nova = fabrica.createAtividade();
     IDadosAtividade& recusada = fabrica.createDadosAtividade("Acampamento", fabrica.createData(2026, 11, 15), "08:30", "Sede", "Acampamento", "Escoteiro");
     bool okRecusada = atividades.registrar(recusada, nova, idChefe);
     assert(!okRecusada && "regra do cliente que recusa o tipo: registrar retorna false");
     assert(fabrica.repositorio().activityCount() == 0 && "regra do cliente: nenhuma atividade e criada");
-    IDadosAtividade& aceita = fabrica.createDadosAtividade("Reuniao", fabrica.createData(2026, 11, 15), "08:30", "Sede", "Reuniao", "Escoteiro");
+    auto& desconhecida = fabrica.createDadosAtividade("Trilha", fabrica.createData(2026, 11, 15),
+        "08:30", "Sede", "Passeio", "Escoteiro");
+    assert(!atividades.registrar(desconhecida, nova, idChefe));
+    IDadosAtividade& aceita = fabrica.createDadosAtividade("Reunião", fabrica.createData(2026, 11, 15), "08:30", "Sede", "Reunião", "Escoteiro");
     bool okAceita = atividades.registrar(aceita, nova, idChefe);
     assert(okAceita && "tipo aceito pela regra do cliente: registrar retorna true");
     assert(fabrica.repositorio().activityCount() == 1 && "tipo aceito: a atividade e gravada");

@@ -5,6 +5,7 @@
 #include "../../include/IAtividade.h"
 #include "Colecao.h"
 #include "../../include/IServicoPresenca.h"
+#include "../../include/ICalculoFrequencia.h"
 
 class Atividade;
 class Usuario;
@@ -15,7 +16,7 @@ class FiltroAlerta;
 
 /**
   @brief Serviço responsável pelo controle de presença dos jovens nas atividades.
-  Não possui atributos próprios; usa a constante DURACAO_MIN (duração padrão de uma atividade, em minutos).
+  Usa a constante DURACAO_MIN como duração padrão de uma atividade, em minutos.
  
   Permite que o Chefe Escotista registre a presença da turma, consulte o histórico
   de participações, calcule o percentual de frequência e gere alertas de
@@ -25,7 +26,7 @@ class FiltroAlerta;
 class ServicoPresenca : public Servico, public IServicoPresenca {
 public:
     /**
-      @brief Construtor padrão. Cria o serviço de presença sem nenhuma sessão registrada.
+      @brief Cria o serviço com o cálculo de frequência padrão e sem sessões registradas.
      */
     explicit ServicoPresenca(IRepositorio& repositorio);
 
@@ -33,6 +34,9 @@ public:
       @brief Destrutor.
      */
     virtual ~ServicoPresenca();
+
+    /** @brief Define a estratégia usada no cálculo de frequência. */
+    void setCalculo(ICalculoFrequencia& calculo) override;
 
     /**
       @brief Lista os jovens que fazem parte de uma atividade (a turma que será chamada).
@@ -141,6 +145,7 @@ public:
 
 private:
     IRepositorio& repositorio;
+    const ICalculoFrequencia* calculo_;
     bool listMembersInto(int idAtividade, IColecao<IUsuario>& membros, int idSessao) const;
     bool recordList(int idAtividade, const IColecao<IParticipacao>& lista, int idSessao);
     bool collectAlerts(IColecao<IAlerta>& resultado, int idSessao) const;
