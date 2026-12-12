@@ -139,26 +139,45 @@ void Justificativa::setStatus(const string& estado){
     estado_ = estado; 
 }
 
-Alerta::Alerta(int idDestinatario, int idJustificativa)
-    : idDest_(idDestinatario), idJust_(idJustificativa){}
+// ---------------- Alerta: Body (estado) ----------------
 
-Alerta::Alerta(const Alerta& outro) : IAlerta(outro), idDest_(outro.idDest_), idJust_(outro.idJust_) {}
+AlertaBody::AlertaBody() : idDest_(0), idJust_(0){}
+
+AlertaBody::~AlertaBody(){}
+
+void AlertaBody::init(int idDestinatario, int idJustificativa){
+    idDest_ = idDestinatario;
+    idJust_ = idJustificativa;
+}
+
+int AlertaBody::recipientId() const {
+    return idDest_; 
+}
+
+int AlertaBody::justificationId() const{ 
+    return idJust_; 
+}
+
+// ---------------- Alerta: Handle (só delega ao Body) ----------------
+
+Alerta::Alerta(int idDestinatario, int idJustificativa) : Handle<AlertaBody>(){
+    pImpl_->init(idDestinatario, idJustificativa);
+}
+
+// Cópia por Handle: mesmo Body, mais uma referência.
+Alerta::Alerta(const Alerta& outro) : IAlerta(outro), Handle<AlertaBody>(outro) {}
 
 Alerta& Alerta::operator=(const Alerta& outro){
-    if (this != &outro) {
-        idDest_ = outro.idDest_;
-        idJust_ = outro.idJust_;
-    }
+    Handle<AlertaBody>::operator=(outro);
     return *this;
 }
 
 Alerta::~Alerta(){}
 
 int Alerta::recipientId() const {
-    return idDest_; 
+    return pImpl_->recipientId(); 
 }
 
 int Alerta::justificationId() const{ 
-    return idJust_; 
+    return pImpl_->justificationId(); 
 }
-

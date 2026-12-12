@@ -2,14 +2,39 @@
 #define USUARIO_H
 #include <string>
 #include "Entrada.h"
+#include "handleBodySemDebug.h"
 #include "../../include/IUsuario.h"
 #include "../../include/ISessao.h"
 using namespace std;
 
 /**
+ * @brief Body (implementação) de Usuario no padrão Handle/Body do professor.
+ * Guarda o id e os dados cadastrais; fica compartilhado entre as cópias de Usuario
+ * e não é alterado depois de criado (só init(), chamado pelo Handle logo depois de criá-lo).
+ * Trocar o conteúdo de um Usuario (operator=) troca o Body do Handle, nunca altera o Body.
+ */
+class UsuarioBody : public Body {
+public:
+    UsuarioBody();
+    virtual ~UsuarioBody();
+
+    /** @brief Preenche o body recém-criado (usado só pelos construtores do Handle). */
+    void init(int id, const IDadosUsuario& dados);
+
+    int id() const;
+    const DadosUsuario& details() const;
+    string role() const;
+    int sectionId() const;
+
+private:
+    int id_;
+    DadosUsuario dados_;
+};
+
+/**
  * @brief Usuario do sistema, identificado por um id e com seus dados cadastrais.
  */
-class Usuario : public IUsuario {
+class Usuario : public IUsuario, public Handle<UsuarioBody> {
 public:
     /** @brief Cria um usuario vazio, com id igual a 0. */
     Usuario();
@@ -68,9 +93,6 @@ public:
      */
     Usuario& operator=(const IUsuario& outro) override;
 
-private:
-    int id_;
-    DadosUsuario dados_;
 };
 
 /**
