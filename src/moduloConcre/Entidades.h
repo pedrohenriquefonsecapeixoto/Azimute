@@ -4,6 +4,7 @@
 #include <string>
 #include <vector>
 #include "Entrada.h"
+#include "handleBodySemDebug.h"
 #include "../../include/IAtividade.h"
 #include "../../include/IParticipacao.h"
 #include "../../include/IJustificativa.h"
@@ -264,9 +265,29 @@ private:
 };
 
 /**
+ * @brief Body (implementação) de Alerta no padrão Handle/Body do professor.
+ * Guarda o estado; fica compartilhado entre as cópias do Handle e não é alterado
+ * depois de criado (só init(), chamado pelo Handle logo depois de criá-lo).
+ */
+class AlertaBody : public Body {
+public:
+    AlertaBody();
+    virtual ~AlertaBody();
+
+    /** @brief Preenche o body recém-criado (usado só pelos construtores do Handle). */
+    void init(int idDestinatario, int idJustificativa);
+
+    int recipientId() const;
+    int justificationId() const;
+
+private:
+    int idDest_, idJust_;
+};
+
+/**
  * @brief Relaciona um destinatário a uma justificativa para permitir a consulta de alertas pendentes.
  */
-class Alerta : public IAlerta {
+class Alerta : public IAlerta, public Handle<AlertaBody> {
 public:
 /**
      * @brief Cria um alerta com o destinatário e a justificativa informados.
@@ -304,9 +325,6 @@ public:
      * @return Inteiro com o identificador da justificativa.
      */
     int justificationId() const override;
-
-private:
-    int idDest_, idJust_;
 };
 
 #endif
