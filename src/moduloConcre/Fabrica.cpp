@@ -133,8 +133,9 @@ IJustificativa& Fabrica::createJustificativa(int id, int idIntegrante, int idAti
     return *novo;
 }
 
-IJustificativa& Fabrica::createJustificativa(int id, int idIntegrante, int idAtividade, int idSecao, const std::string& estado) {
-    IJustificativa* novo = new Justificativa(id, idIntegrante, idAtividade, idSecao, estado);
+IJustificativa& Fabrica::createJustificativa(int id, int idIntegrante, int idAtividade, int idSecao,
+                                           const std::string& estado, const std::string& motivo) {
+    IJustificativa* novo = new Justificativa(id, idIntegrante, idAtividade, idSecao, estado, motivo);
     justificativas_.push_back(novo);
     return *novo;
 }

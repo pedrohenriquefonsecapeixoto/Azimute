@@ -20,6 +20,8 @@ public:
     virtual int sectionId() const = 0;
     /** @brief Consulta o estado de análise. @return Pendente, Aceita ou Recusada. */
     virtual std::string status() const = 0;
+    /** @brief Consulta o motivo informado pelo integrante. */
+    virtual std::string reason() const = 0;
     /**
      * @brief Substitui o estado de análise.
      * @param estado Novo estado (Pendente, Aceita ou Recusada).

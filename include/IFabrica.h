@@ -19,6 +19,7 @@
 #include "IServicoUsuarios.h"
 #include "IServicoAtividades.h"
 #include "IServicoPresenca.h"
+#include "ICalculoFrequencia.h"
 
 /**
  * @brief Fábrica abstrata (padrão Abstract Factory) que cria todos os objetos do sistema sem revelar as classes concretas.
@@ -93,7 +94,8 @@ public:
     /** @brief Cria uma justificativa Pendente. @param id Identificador. @param idIntegrante Integrante. @param idAtividade Atividade. @param idSecao Seção. @return Justificativa criada. @throw std::bad_alloc Se faltar memória. */
     virtual IJustificativa& createJustificativa(int id, int idIntegrante, int idAtividade, int idSecao) = 0;
     /** @brief Cria uma justificativa com estado. @param id Identificador. @param idIntegrante Integrante. @param idAtividade Atividade. @param idSecao Seção. @param estado Pendente, Aceita ou Recusada. @return Justificativa criada. @throw std::bad_alloc Se faltar memória. */
-    virtual IJustificativa& createJustificativa(int id, int idIntegrante, int idAtividade, int idSecao, const std::string& estado) = 0;
+    virtual IJustificativa& createJustificativa(int id, int idIntegrante, int idAtividade, int idSecao,
+                                               const std::string& estado, const std::string& motivo = "") = 0;
 
     /** @brief Cria um alerta. @param idDestinatario Usuário que recebe. @param idJustificativa Justificativa associada. @return Alerta criado. @throw std::bad_alloc Se faltar memória. */
     virtual IAlerta& createAlerta(int idDestinatario, int idJustificativa) = 0;
@@ -142,8 +144,9 @@ public:
     virtual IServicoUsuarios& createServicoUsuarios() = 0;
     /** @brief Cria o serviço de atividades, ligado ao repositório da fábrica (repositorio()). @return Serviço criado; deve ser usado só enquanto o repositório existir. @throw std::bad_alloc Se faltar memória. */
     virtual IServicoAtividades& createServicoAtividades() = 0;
-    /** @brief Cria o serviço de presença, ligado ao repositório da fábrica (repositorio()). @return Serviço criado; deve ser usado só enquanto o repositório existir. @throw std::bad_alloc Se faltar memória. */
+    /** @brief Cria o serviço com o cálculo de frequência padrão. A aplicação pode trocá-lo com setCalculo(). @throw std::bad_alloc Se faltar memória. */
     virtual IServicoPresenca& createServicoPresenca() = 0;
+
 };
 
 #endif

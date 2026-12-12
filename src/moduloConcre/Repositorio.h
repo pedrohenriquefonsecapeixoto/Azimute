@@ -25,6 +25,8 @@ public:
      */
     virtual ~Repositorio();
 
+    void setBanco(IBanco& banco) override;
+
     /**
      * @brief Remove todos os usuários, atividades, participações, justificativas e alertas e reinicia o próximo identificador em 100.
      */
@@ -128,6 +130,7 @@ private:
     Repositorio(const Repositorio&);
     Repositorio& operator=(const Repositorio&);
     int proximoId_;
+    IBanco* banco_ = nullptr;
 };
 
 #endif
