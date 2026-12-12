@@ -45,7 +45,7 @@ private:
  */
 class DadosUsuario : public IDadosUsuario, public Handle<DadosUsuarioBody> {
 public:
-    /** @brief Cria dados de usuario vazio, com idSecao igual a 0. */
+    /** @brief Cria dados de usuario vazio, com idSecao igual a 0, para o usuário ser usado posteriormente. */
     DadosUsuario();
 
     /**

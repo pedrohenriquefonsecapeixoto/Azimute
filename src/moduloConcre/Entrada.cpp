@@ -335,7 +335,7 @@ FiltroHistorico& FiltroHistorico::operator=(const FiltroHistorico& outro) {
     Handle<FiltroHistoricoBody>::operator=(outro);
     return *this;
 }
-
+//destrutor
 FiltroHistorico::~FiltroHistorico() {}
 
 const Data& FiltroHistorico::start() const { 
