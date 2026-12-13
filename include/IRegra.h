@@ -1,19 +1,16 @@
-#ifndef REGRA_H
-#define REGRA_H
+#ifndef IREGRA_H
+#define IREGRA_H
 
-//regra que o cliente pode plugar nos servicos.
+// Regra que o cliente pode plugar nos servicos.
 /**
  * @brief Define uma regra de validação que pode ser adicionada aos serviços.
  * @tparam T Tipo dos dados avaliados pela regra.
  */
 template <class T>
-class Regra {
+class IRegra {
 public:
-    /** @brief Inicializa a parte comum de uma regra. */
-    Regra() {}
-
-    /** @brief Permite destruir uma regra derivada pelo tipo base. */
-    virtual ~Regra() {}
+    /** @brief Permite destruir uma implementação derivada pelo tipo base. */
+    virtual ~IRegra() {}
 
     /**
      * @brief Verifica se os dados atendem à regra.
@@ -22,9 +19,7 @@ public:
      */
     virtual bool allows(const T& dados) const = 0; // true = aceita
 private:
-    // Copia proibida: declarada e nunca implementada.
-    Regra(const Regra&);
-    Regra& operator=(const Regra&);
+    IRegra& operator=(const IRegra&);
 };
 
 #endif

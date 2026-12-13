@@ -1,15 +1,16 @@
 #include "ServicoUsuarios.h"
-#include "../../include/Regra.h"
-#include "Repositorio.h"
+#include "../../include/IRegra.h"
+#include "Entidades.h"
+#include "Usuario.h"
 
 using namespace std;
 
-ServicoUsuarios::ServicoUsuarios(){}
+ServicoUsuarios::ServicoUsuarios(IRepositorio& repo) : repositorio(repo) {}
 
 ServicoUsuarios::~ServicoUsuarios(){}
 
-bool ServicoUsuarios::registrar(const DadosUsuario& dados, Usuario& usuario, int idSessao) {
-    const Sessao* sessao = session(idSessao);
+bool ServicoUsuarios::registrar(const IDadosUsuario& dados, IUsuario& usuario, int idSessao) {
+    const ISessao* sessao = session(idSessao);
     if (!sessao) 
         return false;
     if (sessao->user().role() != "Dirigente da UEL") 
@@ -18,21 +19,19 @@ bool ServicoUsuarios::registrar(const DadosUsuario& dados, Usuario& usuario, int
         return false;
     if (dados.role() != "Jovem" && dados.role() != "Chefe Escotista" && dados.role() != "Dirigente da UEL") 
         return false;
-    Repositorio& repositorio = Repositorio::instance();
-    for (size_t indice = 0; indice < repositorio.usuarios.size(); ++indice) {
-        const DadosUsuario& existente = repositorio.usuarios[indice].details();
-        if (existente.name() == dados.name() && existente.birth() == dados.birth()) 
+    for (int indice = 0; indice < repositorio.userCount(); ++indice) {
+        const IDadosUsuario& existente = repositorio.userAt(indice).details();
+        if (existente.name() == dados.name() && existente.birth().equals(dados.birth())) 
             return false;
     }
-    for (size_t indice = 0; indice < regras_.size(); ++indice)
-        if (!regras_[indice]->allows(dados)) 
-            return false;
+    for (const auto* regra : regras_)
+        if (!regra->allows(dados)) return false;
     Usuario novo(repositorio.newId(), dados);
-    repositorio.usuarios.push_back(novo);
+    repositorio.addUser(novo);
     usuario = novo;
     return true;
 }
 
-void ServicoUsuarios::add(const Regra<DadosUsuario>& regra) { 
+void ServicoUsuarios::add(const IRegra<IDadosUsuario>& regra) { 
     regras_.push_back(&regra); 
 }

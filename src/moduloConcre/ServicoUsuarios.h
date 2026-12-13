@@ -1,30 +1,30 @@
 #ifndef SERVICOUSUARIOS_H
 #define SERVICOUSUARIOS_H
 #include "Servico.h"
+#include "../../include/IRepositorio.h"
 #include <vector>
-using namespace std;
+#include "../../include/IServicoUsuarios.h"
 
-class Sessao;
-class Usuario;
 class DadosUsuario;
-template <class T> class Regra;
+class Usuario;
+using namespace std;
 
 /**
  * @brief Gerencia o cadastro de usuários pelo Dirigente da UEL, aplicando as validações e as regras adicionais do cliente.
  */
-class ServicoUsuarios : public Servico {
+class ServicoUsuarios : public Servico, public IServicoUsuarios {
 public:
     using Servico::add; // permite adicionar sessoes 
     
     /**
      * @brief Cria o serviço de usuários sem regras adicionais cadastradas.
      */
-    ServicoUsuarios();
+    explicit ServicoUsuarios(IRepositorio& repositorio);
 
     /**
      * @brief Destrói o serviço sem destruir as sessões nem as regras externas referenciadas.
      */
-    ~ServicoUsuarios();
+    virtual ~ServicoUsuarios();
 
     // Apenas o Dirigente cadastra.
     /**
@@ -35,7 +35,7 @@ public:
      * @return true se o usuário for cadastrado; false se a sessão não existir, o solicitante não for Dirigente, os dados forem inválidos, houver cadastro com o mesmo nome e nascimento ou uma regra adicional recusar o cadastro.
      * @throws std::bad_alloc Se faltar memória durante a operação; a exceção é propagada para quem chamou o serviço.
      */
-    bool registrar(const DadosUsuario& dados, Usuario& usuario, int idSessao);
+    bool registrar(const IDadosUsuario& dados, IUsuario& usuario, int idSessao) override;
 
 
     /**
@@ -43,13 +43,14 @@ public:
      * @param regra Regra de validação dos dados; deve permanecer válida enquanto for utilizada pelo serviço.
      * @throws std::bad_alloc Se faltar memória para armazenar a referência à regra.
      */
-    void add(const Regra<DadosUsuario>& regra);
+    void add(const IRegra<IDadosUsuario>& regra) override;
 
 private:
+    IRepositorio& repositorio;
     // Copia proibida: o servico controla sua propria lista de sessoes.
     ServicoUsuarios(const ServicoUsuarios&);
     ServicoUsuarios& operator=(const ServicoUsuarios&);
-    vector<const Regra<DadosUsuario>*> regras_;
+    vector<const IRegra<IDadosUsuario>*> regras_;
 };
 
 #endif 

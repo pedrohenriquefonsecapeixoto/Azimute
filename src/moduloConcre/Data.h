@@ -1,5 +1,36 @@
 #ifndef DATA_H
 #define DATA_H
+#include "../../include/IData.h"
+#include "handleBodySemDebug.h"
+
+/**
+ * @brief Body (implementação) de Data no padrão Handle/Body do professor.
+ * Guarda o estado; fica compartilhado entre as cópias do Handle e não é alterado
+ * depois de criado (só init(), chamado pelo Handle logo depois de criá-lo).
+ */
+class DataBody : public Body {
+public:
+    DataBody();
+    virtual ~DataBody();
+
+    /** @brief Preenche o body recém-criado (usado só pelos construtores do Handle). */
+    void init(int ano, int mes, int dia);
+
+    int year() const;
+    int month() const;
+    int day() const;
+    bool valid() const;
+    bool lessOrEqual(const IData& outro) const;
+    bool equals(const IData& outro) const;
+
+private:
+    DataBody(const DataBody&) = delete;
+    DataBody& operator=(const DataBody&) = delete;
+
+    int ano_;
+    int mes_;
+    int dia_;
+};
 
 /**
   @brief Representa uma data do calendário (ano, mês e dia).
@@ -7,7 +38,7 @@
  
   A classe apenas guarda os valores; usa valid() para saber se a data existe de fato no calendário.
  */
-class Data {
+class Data : public IData, public Handle<DataBody> {
 public:
     /**
        @brief Construtor padrão. Cria uma data zerada (0/0/0), que é considerada inválida por valid().
@@ -33,6 +64,13 @@ public:
     Data(const Data& outro);
 
     /**
+      @brief Cria uma data copiando ano, mês e dia de qualquer IData.
+     
+      @param outro Data (interface) cujos valores serão copiados.
+     */
+    explicit Data(const IData& outro);
+
+    /**
       @brief Atribui os valores de outra data a esta.
      
       @param outro Data cujos valores serão copiados.
@@ -43,25 +81,25 @@ public:
     /**
       @brief Destrutor.
      */
-    ~Data();
+    virtual ~Data();
 
     /**
       @brief Informa o ano da data.
       @return Ano da data.
      */
-    int year() const;
+    int year() const override;
 
     /**
       @brief Informa o mês da data.
       @return Mês da data, de 1 a 12 (quando a data é válida).
      */
-    int month() const;
+    int month() const override;
 
     /**
       @brief Informa o dia da data.
       @return Dia do mês (quando a data é válida).
      */
-    int day() const;
+    int day() const override;
 
     /**
       @brief Verifica se a data existe no calendário.
@@ -70,7 +108,7 @@ public:
      
       @return true se ano, mês e dia formam uma data real; false caso contrário.
      */
-    bool valid() const;
+    bool valid() const override;
 
     /**
       @brief Compara cronologicamente: verifica se esta data é anterior ou igual a outra.
@@ -81,6 +119,14 @@ public:
     bool operator<=(const Data& outro) const;
 
     /**
+      @brief Compara cronologicamente com qualquer IData: esta data é anterior ou igual?
+     
+      @param outro Data (interface) com a qual será comparada.
+      @return true se esta data vem antes de @p outro ou é a mesma data.
+     */
+    bool lessOrEqual(const IData& outro) const override;
+
+    /**
       @brief Verifica se duas datas são iguais (mesmo ano, mês e dia).
      
       @param outro Data com a qual será comparada.
@@ -89,15 +135,18 @@ public:
     bool operator==(const Data& outro) const;
 
     /**
+      @brief Verifica se é igual a qualquer IData (mesmo ano, mês e dia).
+     
+      @param outro Data (interface) com a qual será comparada.
+      @return true se as duas datas forem iguais.
+     */
+    bool equals(const IData& outro) const override;
+
+    /**
       @brief Obtém a data atual, segundo o relógio do sistema.
      
       @return Data de hoje.
      */
     static Data today();
-
-private:
-    int ano_;
-    int mes_;
-    int dia_;
 };
 #endif

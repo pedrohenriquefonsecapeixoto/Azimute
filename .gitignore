@@ -1,10 +1,6 @@
 # Arquivos gerados pela compilação
+/build/
 /bin/*
-
-# Mantém a pasta bin no repositório
-!/bin/.gitkeep
-
-# Binários gerados fora da pasta bin
 *.o
 *.obj
 *.a
@@ -14,3 +10,11 @@
 *.exe
 *.out
 *.dylib
+
+# Arquivos que fazem parte da entrega Windows
+!/bin/.gitkeep
+!/bin/Tela.exe
+!/bin/telas.dll
+!/bin/negocio.dll
+!/bin/banco.dll
+!/bin/dependencias-bin.zip

@@ -1,16 +1,15 @@
 #ifndef SERVICOATIVIDADES_H
 #define SERVICOATIVIDADES_H
 #include "Servico.h"
+#include "../../include/IRepositorio.h"
 #include <vector>
-#include "../../include/Consulta.h"
+#include "../../include/IServicoAtividades.h"
+
+class DadosAtividade;
+class Atividade;
+class FiltroAtividade;
 
 using namespace std;
-
-class Sessao;
-class Atividade;
-class DadosAtividade;
-class FiltroAtividade;
-template <class T> class Regra;
 
 
 /**
@@ -20,15 +19,15 @@ template <class T> class Regra;
  * consultem as atividades ja cadastradas. As atividades so sao aceitas se
  * passarem em todas as Regra adicionadas ao servico.
  */
-class ServicoAtividades : public Servico, public Consulta<Atividade, FiltroAtividade> {
+class ServicoAtividades : public Servico, public IServicoAtividades {
 public:
     using Servico::add; // permite adicionar sessoes e regras no mesmo servico
 
     /** @brief Cria o servico sem nenhuma regra registrada. */
-    ServicoAtividades();
+    explicit ServicoAtividades(IRepositorio& repositorio);
 
     /** @brief Destrutor. */
-    ~ServicoAtividades();
+    virtual ~ServicoAtividades();
 
     /**
      * @brief Registra uma nova atividade para a secao do Chefe logado.
@@ -39,23 +38,30 @@ public:
      * @return true se a atividade foi registrada; false se a sessao e invalida, o usuario nao e
      *         Chefe Escotista, os dados sao invalidos ou alguma regra nao permitiu.
      */    
-    bool registrar(const DadosAtividade& dados, Atividade& atividade, int idSessao);
+    bool registrar(const IDadosAtividade& dados, IAtividade& atividade, int idSessao) override;
 
     /**
      * @brief Consulta as atividades da secao do Chefe logado.
      * @param filtro Criterios de busca (periodo, situacao e secao).
+     * @param resultado Colecao (de quem chama) que recebe as atividades encontradas.
      * @param idSessao Identificador da sessao de quem esta consultando (deve ser Chefe Escotista).
-     * @return Colecao com as atividades encontradas; vazia se a sessao e invalida, o usuario nao
-     *         e Chefe Escotista ou o filtro pede outra secao.
+     * @return true se a consulta foi permitida (mesmo sem resultados); false se a sessao e invalida,
+     *         o usuario nao e Chefe Escotista ou o filtro pede outra secao (resultado fica como estava).
      */
-    Colecao<Atividade> query(const FiltroAtividade& filtro, int idSessao) override;
+    bool query(const IFiltroAtividade& filtro, IColecao<IAtividade>& resultado, int idSessao) override;
+
 
     /**
      * @brief Adiciona uma regra de validacao para o registro de atividades.
      * @param regra Regra a ser aplicada em registrar().
      */    
-    void add(const Regra<DadosAtividade>& regra);
+    void add(const IRegra<IDadosAtividade>& regra) override;
+    bool substituirRegra(const IRegra<IDadosAtividade>& anterior,
+                         const IRegra<IDadosAtividade>& nova) override;
 private:
+    IRepositorio& repositorio;
+    bool queryInto(const IFiltroAtividade& filtro, IColecao<IAtividade>& resultado, int idSessao);
+
     /** @brief Copia proibida. */
     ServicoAtividades(const ServicoAtividades&);
 
@@ -65,6 +71,6 @@ private:
      * @return Referencia para o proprio objeto.
      */    
     ServicoAtividades& operator=(const ServicoAtividades&);
-    vector<const Regra<DadosAtividade>*> regras_;
+    vector<const IRegra<IDadosAtividade>*> regras_;
 };
 #endif 
