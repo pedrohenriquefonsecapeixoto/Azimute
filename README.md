@@ -6,13 +6,27 @@ Sistema de Gestão da Participação em Atividades da Unidade Escoteira Local (U
 
 O Azimute é um projeto de aplicativo móvel voltado à organização das atividades e ao acompanhamento da participação dos integrantes de uma Unidade Escoteira Local, também denominada Grupo Escoteiro.
 
+O projeto tem três camadas. O executável `Tela.exe` conecta as três por meio das fábricas e interfaces.
 
-## Objetivo
+| Camada | Responsabilidade |
+| --- | --- |
+| `telas.dll` | Exibe as telas em Qt e chama as interfaces da lógica de negócio. |
+| `negocio.dll` | Aplica as regras e usa a interface `IBanco` para gravar e carregar os registros. |
+| `banco.dll` | Implementa a persistência em SQLite com Qt SQL. |
+
+### Objetivo
 
 Aumentar o engajamento dos integrantes nas reuniões, atividades e eventos da UEL e reduzir o tempo gasto pelas lideranças com o registro e a consulta de frequência.
 
+### Quem usa o sistema
 
-## Serviços previstos
+| Ator | O que faz |
+| --- | --- |
+| Jovem | Consulta o próprio histórico de participação e o próprio percentual de frequência. |
+| Chefe Escotista | Cadastra e consulta atividades, lista os integrantes, registra presença, ausência ou atraso, consulta o histórico da própria seção e acompanha os alertas de justificativa pendente. |
+| Dirigente da UEL | Cadastra usuários e consulta o histórico de qualquer Jovem. |
+
+### Serviços previstos para o produto completo
 
 | Serviço | Funcionalidades |
 | --- | --- |
@@ -25,10 +39,11 @@ Aumentar o engajamento dos integrantes nas reuniões, atividades e eventos da UE
 | Usuários | Cadastro e manutenção dos dados dos integrantes da UEL. |
 | Manutenção | Backup e restauração dos dados pelo Administrador. |
 
+## API da lógica de negócio
 
-## API da lógica de negócio (Sprint 2)
+A API está descrita no documento "Azimute – Projeto da API". O login e o cadastro de conta ficam para o final do projeto; por isso a API não tem serviço de autenticação e identifica quem pede pela sessão (`idSessao`).
 
-Esta sprint implementa em C++ a API descrita no documento "Azimute – Projeto da API (Sprint 2)". O login e o cadastro de conta ficam para o final do projeto; por isso a API não tem serviço de autenticação e identifica quem pede pela sessão (`idSessao`).
+### Serviços implementados
 
 | Serviço | Operações | Quem usa |
 | --- | --- | --- |
@@ -38,73 +53,98 @@ Esta sprint implementa em C++ a API descrita no documento "Azimute – Projeto d
 | `ServicoPresenca` | `query(FiltroHistorico)`, `attendancePercentage` | Jovem (só o próprio), Chefe (a própria seção), Dirigente (qualquer Jovem) |
 | `ServicoPresenca` | `generatePendingAlerts`, `query(FiltroAlerta)` | Sistema (rotina interna) e Chefe |
 
-Como usar, em resumo:
-- A aplicação cria uma `Sessao` para o `Usuario` e chama `servico.add(sessao)`, que devolve o `idSessao`.
-- Cada operação recebe o `idSessao`. O próprio serviço descobre o papel e a seção de quem pede e aplica as regras de acesso.
-- Há um só contrato de consulta: `query(filtro, resultado, idSessao)` e `listMembers(idAtividade, resultado, idSessao)` recebem uma coleção do chamador. Retornam `false` se o acesso for recusado, sem mexer na saída. Em uma consulta aceita, os itens encontrados são acrescentados.
-- As assinaturas públicas recebem interfaces, por exemplo `IColecao<IUsuario>&`. A implementação `Colecao<IUsuario, Usuario>` guarda cópias por valor. O resultado não depende da vida dos objetos no repositório. O cadastro continua a preencher o objeto de saída; não é preciso chamar `assign`.
-- Na Sprint 6, menu e testes ainda constroem objetos concretos. Os testes funcionais chamam os serviços pelas interfaces. A criação por fábrica fica para a Sprint 7. Os três serviços recebem um `IRepositorio&` no construtor; o repositório deve viver mais que os serviços. O método existente `addParticipation` recebe um lote para que o repositório possa garantir a gravação integral.
-- Regras do cliente (`Regra<T>`) podem ser plugadas com `servico.add(regra)`, sem mexer no framework.
-- Os dados ficam em memória, no `Repositorio` (singleton). Os ids novos começam em 100.
+### Como a API funciona
 
+- **Sessão.** A aplicação cria uma `Sessao` para o `Usuario` e chama `servico.add(sessao)`, que devolve o `idSessao`. Cada operação recebe esse `idSessao`; o próprio serviço descobre o papel e a seção de quem pede e aplica as regras de acesso.
+- **Consultas.** Há um só contrato de consulta: `query(filtro, resultado, idSessao)` e `listMembers(idAtividade, resultado, idSessao)` recebem uma coleção do chamador. Retornam `false` se o acesso for recusado, sem mexer na saída. Em uma consulta aceita, os itens encontrados são acrescentados à coleção.
+- **Interfaces.** As assinaturas públicas recebem interfaces, por exemplo `IColecao<IUsuario>&`. A implementação `Colecao<IUsuario, Usuario>` guarda cópias por valor, então o resultado não depende da vida dos objetos no repositório. O cadastro continua a preencher o objeto de saída; não é preciso chamar `assign`.
+- **Fábrica.** As telas não constroem objetos concretos: pedem os objetos de negócio à fábrica `IFabrica` (`include/IFabrica.h`), implementada por `Fabrica` (`src/moduloConcre/Fabrica.h`). Cada `create...` devolve uma referência à interface do objeto; a fábrica é dona dos objetos e os destrói junto com ela. O `main` da tela obtém a fábrica com `IFabrica::createFabrica()` e entrega às telas.
+- **Repositório.** Os três serviços recebem um `IRepositorio&` no construtor, e o repositório deve viver mais que os serviços. Os IDs novos começam em 100. O método `addParticipation` recebe um lote para que o repositório possa garantir a gravação integral.
+- **Banco de dados.** O `Tela.exe` obtém a fábrica por `IFabricaBanco::createFabrica()`, chama `createBanco()` e entrega a referência `IBanco&` ao repositório. A fábrica concreta guarda os bancos em seu vetor e os libera antes de encerrar o Qt. O repositório carrega os dados pelas interfaces e retoma a sequência de IDs. A `banco.dll` é compilada separadamente com `mingw32-make dll_banco` e usa Qt SQL e os contratos de `banco/include`.
+- **Regras do cliente.** Regras próprias de uma unidade escoteira (`IRegra<T>`) podem ser plugadas com `servico.add(regra)`, sem mexer no framework.
+
+### Políticas da aplicação escoteira
+
+O Dirigente da UEL escolhe a regra de tipos e o cálculo de frequência na barra de sua sessão. No cadastro, o Chefe digita o tipo com a inicial maiúscula. A regra **Sem acampamento** aceita Reunião, Atividade e Evento. **Com acampamento** também aceita Acampamento. A aplicação inicia com acampamento permitido e frequência padrão. As escolhas valem até encerrar o programa.
+
+Em `tela/Source/sessao_gui.cpp`, as classes `RegraSemAcampamento` e `RegraComAcampamento` herdam de `IRegra<IDadosAtividade>`. Cada classe implementa sua validação em `allows`. A sessão entrega ao serviço a regra escolhida pelo Dirigente por referência à interface. Ao cadastrar uma atividade, o serviço do framework chama `allows(dados)` nessa regra.
+
+No mesmo arquivo, `FrequenciaTolerante` e `FrequenciaRigorosa` implementam `ICalculoFrequencia` dentro do namespace anônimo. No cálculo padrão, um atraso vale uma presença. No rigoroso, vale meia presença. A fábrica cria o serviço com `createServicoPresenca()`. O serviço já conta presença e atraso integralmente. A aplicação instala seu cálculo tolerante com `setCalculo(tolerante)` e usa o mesmo método quando o Dirigente troca o cálculo. As telas acessam a lógica de negócio pelos contratos públicos.
 
 ## Estrutura do projeto
 
 | Pasta ou arquivo | Conteúdo |
 | --- | --- |
-| `include/` | **Contratos públicos**: framework (`IColecao<T>`, `IIterador<T>`, `Regra<T>`, `IConsulta<T, F>` e seu alias `Consulta<T, F>`), serviços (`IServico`, `IServicoUsuarios`, `IServicoAtividades`, `IServicoPresenca`), dados e entidades (`IData`, `ISessao`, `IUsuario`, `IAtividade`, `IParticipacao`, `IAlerta`, `IJustificativa`, `IDados*`, `IFiltro*`) e `IRepositorio`. |
-| `src/main.cpp` | Ponto de entrada: chama `menu()`. |
-| `src/moduloConcre/` | **Só classes concretas**, cada uma implementando a sua interface: `Colecao<T>`/`Iterador<T>`, serviços (`ServicoUsuarios`, `ServicoAtividades`, `ServicoPresenca`), `Servico` (base concreta das sessões), `Sessao`/`Usuario`, entidades (`Atividade`, `Participacao`, `Justificativa`, `Alerta`), `Data`, `Repositorio` e o menu de console. |
-| `test/unit/` | Um par `unit_Classe.h`/`.cpp` por classe concreta e o terceiro `main.cpp` para executar os unitários. |
-| `test/funcional/` | Testes funcionais, feitos com `assert`. |
-| `bin/` | Executáveis gerados (não vão para o repositório). |
+| `include/` | **Contratos públicos**: framework (`IColecao<T>`, `IIterador<T>`, `IRegra<T>`, `IConsulta<T, F>`), serviços (`IServico`, `IServicoUsuarios`, `IServicoAtividades`, `IServicoPresenca`), dados e entidades (`IData`, `ISessao`, `IUsuario`, `IAtividade`, `IParticipacao`, `IAlerta`, `IJustificativa`, `IDados*`, `IFiltro*`), `IFabrica` e `IRepositorio`. |
+| `src/moduloConcre/` | **Só classes concretas** da lógica de negócio, cada uma implementando a sua interface: `Colecao<T>`/`Iterador<T>`, serviços, `Servico`, `Sessao`/`Usuario`, entidades, `Data`, `Fabrica` e `Repositorio`. Vira a `negocio.dll`. |
+| `banco/include/` e `banco/src/` | Interfaces da persistência e implementação SQLite da `banco.dll`. |
+| `tela/Source/` | Código das telas em Qt. O executável usa `main.cpp` e `aplicacao.cpp` para iniciar as três camadas. |
+| `tela/Include/` | Cabeçalhos das telas. |
+| `tela/UI/` | Arquivos `.ui` do Qt Designer. |
+| `tela/CMakeLists.txt` | Receita de compilação das telas (chamada pelo `Makefile`). |
+| `test/unit/` | Testes unitários, com o seu próprio `main.cpp`. |
+| `test/funcional/` | Testes funcionais, com o seu próprio `main.cpp`. |
+| `test/banco/` | Testes funcionais da DLL do banco com arquivos SQLite temporários. |
+| `test/gui/` | Testes de aceitação da interface com QTest. |
+| `bin/` | Executáveis e DLLs geradas (não vão para o repositório). |
+| `Makefile` | Todos os comandos de compilação. |
 | `.gitlab-ci.yml` | Pipeline que compila com `-Werror` e roda os testes. |
-
 
 ## Como compilar e executar
 
-Requisitos: `g++` com suporte a C++14 e `make`.
+Requisitos (Windows): Qt 6.11.2 com o kit **MinGW 64 bits** instalado em `C:/Qt` (ele traz o compilador, o CMake e o Qt). Use o comando `mingw32-make`; se o Qt estiver em outro lugar, passe o caminho, por exemplo `mingw32-make run QT_ROOT=D:/Qt`.
+
+Execute os comandos na pasta onde está o `Makefile`.
+
+### Abrir a tela
 
 | Comando | O que faz |
 | --- | --- |
-| `make build` | Compila a aplicação em `bin/azimute`. |
-| `make run` | Compila e executa a aplicação (menu de console com os três atores). |
-| `make run_func` | Compila e roda os testes funcionais. |
-| `make run_unit` | Compila e roda apenas os unitários, em `bin/teste_unitario`. |
-| `make all test` | Compila produto e os dois executáveis de teste; roda ambas as suítes. |
-| `make clean` | Remove os executáveis gerados. |
+| `mingw32-make run` | Compila tudo e abre a tela. O comando já aponta para o Qt, então não precisa copiar as DLLs do Qt. |
+| `mingw32-make build` | Só compila (gera `negocio.dll`, `telas.dll`, `banco.dll` e `Tela.exe` em `bin/`). |
 
+### Abrir a tela sem recompilar no Windows
 
-## Testes unitários — Sprint 6
+O comando `runExec` abre o `bin/Tela.exe` já compilado. Basta ter o `mingw32-make` disponível no terminal. Não é preciso instalar o Qt.
 
-No PowerShell, dentro da pasta do Makefile, execute `mingw32-make run_unit` para os unitários ou `mingw32-make all test` para a validação completa. Os três `main.cpp` são compilados **separadamente**: um em `src/`, um em `test/funcional/` e um em `test/unit/`. No Windows os executáveis em `bin/` recebem a extensão `.exe`.
+1. Na primeira execução, extraia o conteúdo de `bin/dependencias-bin.zip` diretamente em `bin/`. As DLLs e as pastas `platforms/` e `sqldrivers/` devem ficar ao lado de `Tela.exe`.
+2. Na raiz do projeto, onde está o `Makefile`, execute `mingw32-make runExec`.
 
-- **Por classe:** em `test/unit/`, por exemplo, `unit_Data.h` declara `unit_Data_valid(void)` e `unit_Data.cpp` testa datas válidas, anos bissextos e datas impossíveis. O método de execução da classe é `run_unit_test_Data(void)`.
-- **Por método:** operadores de atribuição também têm funções próprias. Construtores e destrutores são usados no preparo e encerramento dos casos, sem testes dedicados. Sobrecargas recebem um sufixo que identifica a operação ou interface. A lógica privada é exercitada pela operação pública que a utiliza; não é preciso expor métodos privados no produto.
-- **Funções globais:** a API original não expõe funções globais. Os arquivos `unit_tests.h/.cpp` mantêm o executor `run_unit_test_globals()` previsto no enunciado, vazio e sem contabilizar testes. O menu é parte da aplicação. A coleção é testada pelas operações públicas, como `add()` e `set()`, em `unit_Colecao.cpp`.
-- **Execução:** o `main.cpp` de `test/unit/` inclui os cabeçalhos e chama explicitamente os 19 executores de classe e `run_unit_test_globals()`. O nome no singular segue o texto do enunciado. Cada grupo de classe imprime seu nome; qualquer `assert` que falhe interrompe a execução. O retorno normal da `main` é `0` (sucesso para o Make e para a CI).
-- **Separação:** os contratos permanecem em `include/`, as implementações em `src/moduloConcre/`. A suíte usa tanto os serviços concretos quanto suas interfaces; não há fábrica nem dependência de um framework externo de testes.
+### Gerar cada parte
 
-## Testes funcionais
-
-Os testes funcionais seguem os casos de uso do documento da API (cenários CT-01 e CT-02 de cada um e as alternativas dos fluxos) e usam `assert`. Se todos passarem, o programa termina com `FUNCIONAL: OK`. Se algum falhar, o programa aborta e o `assert` informa arquivo, linha, função e a mensagem do critério.
-
-Regras de escrita dos testes:
-- Chamada que altera estado (`registrar`, `record`, `remove`, `generatePendingAlerts`, `recordingTime`, `attendancePercentage`, `next` do iterador) é guardada em variável antes do `assert`. Dentro do `assert` ficam só leituras puras.
-- Cada condição tem o seu `assert`, no formato `assert(condicao && "mensagem")`.
-- Além do retorno (`true`/`false`), o teste confere o efeito no `Repositorio`: o que foi gravado, ou que nada foi criado.
-- O arquivo faz `#undef NDEBUG` antes de incluir `<cassert>`, para que compilar com `-DNDEBUG` não desligue os testes.
-
-Os testes estão organizados por caso de uso, na mesma ordem das issues:
-
-| Caso de uso | Issue |
+| Comando | O que faz |
 | --- | --- |
-| Cadastrar usuário | #3 |
-| Cadastrar atividade/evento | #4 |
-| Consultar atividade/evento | #5 |
-| Registrar presença, ausência ou atraso | #6 |
-| Consultar histórico de participação | #7 |
-| Alertar sobre justificativa pendente | #8 |
+| `mingw32-make dll_negocio` | Gera só a `negocio.dll` (a lógica de negócio). |
+| `mingw32-make dll_banco` | Gera a `banco.dll` com Qt SQL. |
+| `mingw32-make dll_telas` | Gera só a `telas.dll`. Não precisa da `negocio.dll`. |
+| `mingw32-make implantar` | Prepara a pasta `bin/` para abrir o `Tela.exe` com **duplo clique**: compila, copia as DLLs do MinGW e do Qt (com o `windeployqt`) e cria a pasta `platforms/`, que o Qt exige. Depois é só copiar a pasta `bin/` inteira para outro computador. |
+
+### Testes
+
+Os testes de negócio, funcionais e unitários, fornecem suas próprias regras e estratégias aos serviços e podem ser compilados sem o Qt. Os testes de aceitação usam Qt Test e as DLLs do projeto.
+
+| Comando | O que faz |
+| --- | --- |
+| `mingw32-make test_banco` | Roda os três testes funcionais do SQLite usando a fábrica da `banco.dll`. |
+| `mingw32-make test_gui` | Compila e roda a suíte de aceitação da GUI, incluindo o cadastro de um jovem pelo Dirigente e a consulta do cadastro após reabrir a aplicação em outro processo. |
+| `mingw32-make test` | Compila e roda as duas suítes (funcional e unitária). |
+| `mingw32-make run_func` | Compila e roda os testes funcionais. |
+| `mingw32-make run_unit` | Compila e roda os testes unitários. |
+| `mingw32-make build_func` / `build_unit` | Só compila os testes, sem executar. |
+| `mingw32-make all` | Compila os dois executáveis de teste, sem executar. |
+| `mingw32-make unit_camadas` / `func_camadas` | Só compila os testes usando a `negocio.dll` (gera a DLL antes, se precisar), sem rodar. |
+| `mingw32-make camadas` | Gera a `negocio.dll`, compila os dois testes usando a DLL e **roda os dois**. |
+| `mingw32-make clean` | Remove os executáveis de teste. |
+
+Os testes de persistência criam uma pasta temporária e usam `AZIMUTE_ARQUIVO_BANCO` para indicar o arquivo SQLite de cada execução. O teste de banco confere os campos e vínculos após reabrir, a reversão de um lote inválido e a limpeza. O teste de GUI usa a mesma função de inicialização do `Tela.exe` nas duas etapas.
+
+No Linux (sem as telas), `make build` gera só a lógica de negócio e `make test` roda os testes.
+
+## Como usar
+
+1. Rode `mingw32-make run`. A tela principal abre com a lista de eventos e atividades.
+2. As telas permitem cadastrar e consultar atividades, listar usuários, registrar presença, justificar faltas, ver o histórico de participação e os alertas, conforme a tabela de serviços acima.
+3. O arquivo `bin/azimute.db` guarda usuários, atividades com seus inscritos, presenças, justificativas com motivo e estado, e alertas. A aplicação o cria na primeira abertura e acrescenta as tabelas novas quando abre um banco da versão que gravava só usuários. O histórico e a frequência são calculados a partir dos registros carregados.
 
 ## Limites do produto
 

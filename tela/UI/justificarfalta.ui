@@ -1,0 +1,68 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ui version="4.0">
+ <class>JustificarFalta</class>
+ <widget class="QMainWindow" name="JustificarFalta">
+  <property name="geometry"><rect><x>0</x><y>0</y><width>690</width><height>414</height></rect></property>
+  <property name="windowTitle"><string>Azimute</string></property>
+  <property name="styleSheet">
+   <string notr="true">QWidget#centralwidget { background: #f1f4fa; }
+QLabel { color: #102a51; font-family: "Segoe UI"; font-size: 13px; }
+QFrame#painelConteudo { background: white; border: 1px solid #e5eaf3; border-radius: 5px; }
+QListWidget#menuLateral { border: 0; background: #102a54; color: #dee8fa; padding: 8px 7px; outline: 0; }
+QListWidget#menuLateral::item { padding: 3px 4px; }
+QListWidget#menuLateral::item:selected { background: #f8faff; color: #102a54; border-radius: 3px; font-weight: 700; }
+QPushButton { background: #234e8c; color: white; font-weight: 600; border: 1px solid #234e8c; border-radius: 10px; padding: 5px 12px; }
+QPushButton:disabled { background: #f7f9fd; color: #647994; border-color: #b5c2d6; }
+QPushButton#botaoSairSistema { background: #102a54; color: #dce7ff; border: 0; text-align: left; font-weight: 400; }
+QPlainTextEdit { background: #f5f6f8; border: 1px solid #bec9d9; color: #152d50; }</string>
+  </property>
+  <widget class="QWidget" name="centralwidget">
+   <widget class="QLabel" name="tituloTela">
+    <property name="geometry"><rect><x>0</x><y>0</y><width>500</width><height>44</height></rect></property>
+   </widget>
+   <widget class="QLabel" name="perfilTela">
+    <property name="geometry"><rect><x>560</x><y>10</y><width>115</width><height>24</height></rect></property>
+    <property name="text"><string>Jovem</string></property>
+   </widget>
+   <widget class="QListWidget" name="menuLateral">
+    <property name="geometry"><rect><x>0</x><y>46</y><width>180</width><height>330</height></rect></property>
+   </widget>
+   <widget class="QPushButton" name="botaoSairSistema">
+    <property name="geometry"><rect><x>0</x><y>377</y><width>180</width><height>36</height></rect></property>
+    <property name="text"><string>Sair do sistema</string></property>
+   </widget>
+   <widget class="QFrame" name="painelConteudo">
+    <property name="geometry"><rect><x>190</x><y>55</y><width>488</width><height>347</height></rect></property>
+    <layout class="QVBoxLayout" name="formularioJustificativa">
+     <item>
+      <widget class="QLabel" name="avisoSemFaltas">
+       <property name="text"><string>Nenhuma falta registrada disponível para justificar.</string></property>
+       <property name="wordWrap"><bool>true</bool></property>
+      </widget>
+     </item>
+     <item>
+      <widget class="QLabel" name="rotuloAtividade">
+       <property name="text"><string>Atividade</string></property>
+       <property name="buddy"><cstring>campoAtividade</cstring></property>
+      </widget>
+     </item>
+     <item><widget class="QComboBox" name="campoAtividade"/></item>
+     <item>
+      <widget class="QLabel" name="rotuloMotivo">
+       <property name="text"><string>Motivo da falta</string></property>
+       <property name="buddy"><cstring>campoMotivo</cstring></property>
+      </widget>
+     </item>
+     <item><widget class="QPlainTextEdit" name="campoMotivo"/></item>
+     <item alignment="Qt::AlignLeft">
+      <widget class="QPushButton" name="botaoEnviarJustificativa">
+       <property name="text"><string>Enviar justificativa</string></property>
+      </widget>
+     </item>
+    </layout>
+   </widget>
+  </widget>
+ </widget>
+ <resources/>
+ <connections/>
+</ui>

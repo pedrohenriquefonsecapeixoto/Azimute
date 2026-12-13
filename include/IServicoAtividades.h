@@ -2,7 +2,7 @@
 #define ISERVICOATIVIDADES_H
 #include "IServico.h"
 #include "IConsulta.h"
-#include "Regra.h"
+#include "IRegra.h"
 #include "IAtividade.h"
 #include "IDadosAtividade.h"
 #include "IFiltroAtividade.h"
@@ -13,6 +13,8 @@
 
 class IServicoAtividades : public virtual IServico, public IConsulta<IAtividade, IFiltroAtividade> {
 public:
+    virtual ~IServicoAtividades() = default;
+
     using IServico::add; // mantém visível o add(sessão) ao lado do add(regra)
 
     /**
@@ -32,7 +34,14 @@ public:
      * @param regra Regra aplicada em registrar() (deve continuar existindo enquanto for usada).
      * @throw std::bad_alloc Se faltar memória.
      */
-    virtual void add(const Regra<IDadosAtividade>& regra) = 0;
+    virtual void add(const IRegra<IDadosAtividade>& regra) = 0;
+
+    /** @brief Substitui uma regra registrada, preservando as outras validações.
+     * A nova regra deve continuar existindo enquanto estiver registrada.
+     * @return false se a regra anterior não estava registrada.
+     */
+    virtual bool substituirRegra(const IRegra<IDadosAtividade>& anterior,
+                                 const IRegra<IDadosAtividade>& nova) = 0;
 };
 
 #endif

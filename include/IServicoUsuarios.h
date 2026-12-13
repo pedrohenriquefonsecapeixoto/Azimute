@@ -3,13 +3,15 @@
 #include "IServico.h"
 #include "IUsuario.h"
 #include "IDadosUsuario.h"
-#include "Regra.h"
+#include "IRegra.h"
 
 /**
  * @brief Interface do serviço de cadastro de usuários (feito pelo Dirigente da UEL).
  */
 class IServicoUsuarios : public virtual IServico {
 public:
+    virtual ~IServicoUsuarios() = default;
+
     using IServico::add; // mantém visível o add(sessão) ao lado do add(regra)
 
     /**
@@ -28,7 +30,7 @@ public:
      * @param regra Regra de validação (deve continuar existindo enquanto for usada).
      * @throw std::bad_alloc Se faltar memória.
      */
-    virtual void add(const Regra<IDadosUsuario>& regra) = 0;
+    virtual void add(const IRegra<IDadosUsuario>& regra) = 0;
 };
 
 #endif

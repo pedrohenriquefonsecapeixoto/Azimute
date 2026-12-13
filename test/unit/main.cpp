@@ -13,10 +13,12 @@
 #include "unit_Alerta.h"
 #include "unit_Colecao.h"
 #include "unit_Iterador.h"
+#include "unit_Fabrica.h"
 #include "unit_Servico.h"
 #include "unit_ServicoUsuarios.h"
 #include "unit_ServicoAtividades.h"
 #include "unit_ServicoPresenca.h"
+#include "unit_Frequencia.h"
 #include "unit_tests.h"
 #include <iostream>
 
@@ -36,10 +38,12 @@ int main() {
     run_unit_test_Alerta();
     run_unit_test_Colecao();
     run_unit_test_Iterador();
+    run_unit_test_Fabrica();
     run_unit_test_Servico();
     run_unit_test_ServicoUsuarios();
     run_unit_test_ServicoAtividades();
     run_unit_test_ServicoPresenca();
+    run_unit_test_Frequencia();
     run_unit_test_globals();
     std::cout << "\nUNITARIOS: OK\n";
     return 0;

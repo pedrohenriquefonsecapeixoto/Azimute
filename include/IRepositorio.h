@@ -7,18 +7,21 @@
 #include "IJustificativa.h"
 #include "IAlerta.h"
 
+class IBanco;
+
 /**
- * @brief Interface do repositório em memória que guarda os dados do sistema.
+ * @brief Interface do repositório que guarda os dados do sistema.
  *
  * A instância única (singleton) é obtida por Repositorio::instance(), que é static e por isso
  * não pode fazer parte da interface.
  */
 class IRepositorio {
 public:
-    /** @brief Inicializa a parte comum de um repositório. */
-    IRepositorio() {}
     /** @brief Permite destruir um repositório derivado pelo tipo base. */
     virtual ~IRepositorio() {}
+
+    /** @brief Carrega o banco antes de iniciar as sessões. O banco deve viver enquanto estiver em uso. */
+    virtual void setBanco(IBanco& banco) = 0;
 
     /** @brief Remove todos os dados e reinicia o próximo identificador em 100. */
     virtual void clear() = 0;
@@ -68,7 +71,6 @@ public:
     /** @brief Obtém um alerta por posição. @param indice Posição. @return Alerta. @throw std::out_of_range Se a posição for inválida. */
     virtual const IAlerta& alertAt(int indice) const = 0;
 private:
-    IRepositorio(const IRepositorio&);
     IRepositorio& operator=(const IRepositorio&);
 };
 

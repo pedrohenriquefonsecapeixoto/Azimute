@@ -8,6 +8,7 @@
 #include "IAlerta.h"
 #include "IFiltroHistorico.h"
 #include "IFiltroAlerta.h"
+#include "ICalculoFrequencia.h"
 
 /**
  * @brief Interface do serviço de controle de presença dos jovens nas atividades.
@@ -19,8 +20,13 @@ class IServicoPresenca : public virtual IServico,
                          public IConsulta<IParticipacao, IFiltroHistorico>,
                          public IConsulta<IAlerta, IFiltroAlerta> {
 public:
+    virtual ~IServicoPresenca() = default;
+
     using IConsulta<IParticipacao, IFiltroHistorico>::query;
     using IConsulta<IAlerta, IFiltroAlerta>::query;
+
+    /** @brief Troca o cálculo deste serviço. A estratégia deve viver enquanto estiver em uso. */
+    virtual void setCalculo(ICalculoFrequencia& calculo) = 0;
 
     /**
      * @brief Lista os jovens de uma atividade (a turma que será chamada).

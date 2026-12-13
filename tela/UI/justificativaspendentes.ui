@@ -1,0 +1,179 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ui version="4.0">
+ <class>JustificativasPendentes</class>
+ <widget class="QDialog" name="JustificativasPendentes">
+  <property name="geometry">
+   <rect>
+    <x>0</x>
+    <y>0</y>
+    <width>690</width>
+    <height>414</height>
+   </rect>
+  </property>
+  <property name="windowTitle">
+   <string>Azimute</string>
+  </property>
+  <property name="styleSheet">
+   <string notr="true">QMainWindow, QDialog, QWidget#centralwidget { background: #f1f4fa; } QLabel { color: #102a51; font-family: &quot;Segoe UI&quot;; font-size: 13px; } QLabel#tituloTela { background: #102a54; color: white; padding-left: 13px; font-size: 15px; } QLabel#perfilTela { color: #dce7ff; background: transparent; font-size: 11px; } QLabel#tituloBloco { font-weight: 700; } QFrame#painelConteudo, QFrame#painelAuxiliar { background: white; border: 1px solid #e5eaf3; border-radius: 5px; } QListWidget#menuLateral { border: 0; background: #102a54; color: #dee8fa; padding: 8px 7px; font-family: &quot;Segoe UI&quot;; font-size: 12px; outline: 0; } QListWidget#menuLateral::item { padding: 3px 4px; } QListWidget#menuLateral::item:selected { background: #f8faff; color: #102a54; border-radius: 3px; font-weight: 700; } QListWidget, QTableWidget { background: #e3ebf8; alternate-background-color: #edf2fa; border: 1px solid #d5deed; color: #152d50; } QHeaderView::section { background: #f1f4fa; color: #152d50; border: 0; padding: 4px; } QPushButton { background: #234e8c; color: white; font-weight: 600; border: 1px solid #234e8c; border-radius: 10px; padding: 2px 9px; } QPushButton:disabled { background: #f7f9fd; color: #647994; border: 1px solid #b5c2d6; } QPushButton#botaoSairSistema { background: #102a54; color: #dce7ff; border: 0; text-align: left; font-weight: 400; } QLineEdit, QDateEdit, QTimeEdit, QComboBox, QTextEdit { background: #f5f6f8; border: 1px solid #bec9d9; color: #152d50; padding-left: 4px; } QLineEdit:disabled, QDateEdit:disabled, QComboBox:disabled { background: #e9edf2; color: #66768a; }</string>
+  </property>
+  <widget class="QLabel" name="tituloTela">
+   <property name="geometry">
+    <rect>
+     <x>0</x>
+     <y>0</y>
+     <width>690</width>
+     <height>46</height>
+    </rect>
+   </property>
+   <property name="text">
+    <string>Justificativas pendentes</string>
+   </property>
+  </widget>
+  <widget class="QLabel" name="perfilTela">
+   <property name="geometry">
+    <rect>
+     <x>580</x>
+     <y>20</y>
+     <width>104</width>
+     <height>20</height>
+    </rect>
+   </property>
+   <property name="text">
+    <string>Chefe Escotista</string>
+   </property>
+  </widget>
+  <widget class="QPushButton" name="botaoSairSistema">
+   <property name="geometry">
+    <rect>
+     <x>10</x>
+     <y>380</y>
+     <width>145</width>
+     <height>29</height>
+    </rect>
+   </property>
+   <property name="text">
+    <string>Sair do sistema</string>
+   </property>
+  </widget>
+  <widget class="QFrame" name="painelConteudo">
+   <property name="geometry">
+    <rect>
+     <x>190</x>
+     <y>60</y>
+     <width>485</width>
+     <height>163</height>
+    </rect>
+   </property>
+   <property name="frameShape">
+    <enum>QFrame::Shape::StyledPanel</enum>
+   </property>
+   <property name="frameShadow">
+    <enum>QFrame::Shadow::Raised</enum>
+   </property>
+   <widget class="QLabel" name="tituloBloco">
+    <property name="geometry">
+     <rect>
+      <x>10</x>
+      <y>10</y>
+      <width>175</width>
+      <height>20</height>
+     </rect>
+    </property>
+    <property name="text">
+     <string>Justificativas</string>
+    </property>
+   </widget>
+   <widget class="QListWidget" name="listaJustificativasPendentes">
+    <property name="geometry">
+     <rect>
+      <x>10</x>
+      <y>50</y>
+      <width>465</width>
+      <height>98</height>
+     </rect>
+    </property>
+   </widget>
+   <widget class="QPushButton" name="botaoTratarJustificativa">
+    <property name="enabled">
+     <bool>false</bool>
+    </property>
+    <property name="geometry">
+     <rect>
+      <x>300</x>
+      <y>10</y>
+      <width>173</width>
+      <height>29</height>
+     </rect>
+    </property>
+    <property name="text">
+     <string>Tratar justificativa</string>
+    </property>
+   </widget>
+  </widget>
+  <widget class="QListWidget" name="menuLateral">
+   <property name="geometry">
+    <rect>
+     <x>0</x>
+     <y>46</y>
+     <width>180</width>
+     <height>368</height>
+    </rect>
+   </property>
+   <property name="currentRow">
+    <number>7</number>
+   </property>
+   <item>
+    <property name="text">
+     <string>Usuário</string>
+    </property>
+   </item>
+   <item>
+    <property name="text">
+     <string>Perfil</string>
+    </property>
+   </item>
+   <item>
+    <property name="text">
+     <string>Chefe Escotista</string>
+    </property>
+   </item>
+   <item>
+    <property name="text">
+     <string>Definição de patrulha</string>
+    </property>
+   </item>
+   <item>
+    <property name="text">
+     <string>Eventos e atividades</string>
+    </property>
+   </item>
+   <item>
+    <property name="text">
+     <string>Registro de presença</string>
+    </property>
+   </item>
+   <item>
+    <property name="text">
+     <string>Histórico de participação</string>
+    </property>
+   </item>
+   <item>
+    <property name="text">
+     <string>Justificativas recebidas</string>
+    </property>
+   </item>
+   <item>
+    <property name="text">
+     <string>Alertas</string>
+    </property>
+   </item>
+  </widget>
+  <zorder>tituloTela</zorder>
+  <zorder>perfilTela</zorder>
+  <zorder>painelConteudo</zorder>
+  <zorder>menuLateral</zorder>
+  <zorder>botaoSairSistema</zorder>
+ </widget>
+ <resources/>
+ <connections/>
+</ui>

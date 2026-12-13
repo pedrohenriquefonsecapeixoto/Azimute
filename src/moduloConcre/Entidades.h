@@ -4,6 +4,7 @@
 #include <string>
 #include <vector>
 #include "Entrada.h"
+#include "handleBodySemDebug.h"
 #include "../../include/IAtividade.h"
 #include "../../include/IParticipacao.h"
 #include "../../include/IJustificativa.h"
@@ -189,6 +190,8 @@ private:
     time_t registradoEm_;
 };
 
+class IBanco;
+
 /**
  * @brief Representa a justificativa de um integrante para uma atividade e seu estado de análise.
  */
@@ -203,7 +206,7 @@ public:
      * @param estado Estado da justificativa; Pendente por padrão.
      */
     explicit Justificativa(int id = 0, int idIntegrante = 0, int idAtividade = 0, int idSecao = 0,
-                           const string& estado = "Pendente");
+                           const string& estado = "Pendente", const string& motivo = "");
         
     /**
      * @brief Cria uma cópia de outra justificativa.
@@ -257,16 +260,43 @@ public:
      * @param estado Novo estado a ser armazenado, como Pendente, Aceita ou Recusada.
      */
     void setStatus(const string& estado) override;
+    string reason() const override;
 private:
+    friend class Repositorio;
     friend void unit_Justificativa_setStatus(void);   // teste unitario acessa o estado privado
     int id_, idIntegrante_, idAtividade_, idSecao_;
     string estado_;
+    string motivo_;
+    IBanco* banco_ = nullptr;
+};
+
+/**
+ * @brief Body (implementação) de Alerta no padrão Handle/Body do professor.
+ * Guarda o estado; fica compartilhado entre as cópias do Handle e não é alterado
+ * depois de criado (só init(), chamado pelo Handle logo depois de criá-lo).
+ */
+class AlertaBody : public Body {
+public:
+    AlertaBody();
+    virtual ~AlertaBody();
+
+    /** @brief Preenche o body recém-criado (usado só pelos construtores do Handle). */
+    void init(int idDestinatario, int idJustificativa);
+
+    int recipientId() const;
+    int justificationId() const;
+
+private:
+    AlertaBody(const AlertaBody&) = delete;
+    AlertaBody& operator=(const AlertaBody&) = delete;
+
+    int idDest_, idJust_;
 };
 
 /**
  * @brief Relaciona um destinatário a uma justificativa para permitir a consulta de alertas pendentes.
  */
-class Alerta : public IAlerta {
+class Alerta : public IAlerta, public Handle<AlertaBody> {
 public:
 /**
      * @brief Cria um alerta com o destinatário e a justificativa informados.
@@ -304,9 +334,6 @@ public:
      * @return Inteiro com o identificador da justificativa.
      */
     int justificationId() const override;
-
-private:
-    int idDest_, idJust_;
 };
 
 #endif

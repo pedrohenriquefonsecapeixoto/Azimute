@@ -1,6 +1,36 @@
 #ifndef DATA_H
 #define DATA_H
 #include "../../include/IData.h"
+#include "handleBodySemDebug.h"
+
+/**
+ * @brief Body (implementação) de Data no padrão Handle/Body do professor.
+ * Guarda o estado; fica compartilhado entre as cópias do Handle e não é alterado
+ * depois de criado (só init(), chamado pelo Handle logo depois de criá-lo).
+ */
+class DataBody : public Body {
+public:
+    DataBody();
+    virtual ~DataBody();
+
+    /** @brief Preenche o body recém-criado (usado só pelos construtores do Handle). */
+    void init(int ano, int mes, int dia);
+
+    int year() const;
+    int month() const;
+    int day() const;
+    bool valid() const;
+    bool lessOrEqual(const IData& outro) const;
+    bool equals(const IData& outro) const;
+
+private:
+    DataBody(const DataBody&) = delete;
+    DataBody& operator=(const DataBody&) = delete;
+
+    int ano_;
+    int mes_;
+    int dia_;
+};
 
 /**
   @brief Representa uma data do calendário (ano, mês e dia).
@@ -8,7 +38,7 @@
  
   A classe apenas guarda os valores; usa valid() para saber se a data existe de fato no calendário.
  */
-class Data : public IData {
+class Data : public IData, public Handle<DataBody> {
 public:
     /**
        @brief Construtor padrão. Cria uma data zerada (0/0/0), que é considerada inválida por valid().
@@ -118,10 +148,5 @@ public:
       @return Data de hoje.
      */
     static Data today();
-
-private:
-    int ano_;
-    int mes_;
-    int dia_;
 };
 #endif

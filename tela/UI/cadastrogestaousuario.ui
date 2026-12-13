@@ -1,0 +1,356 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ui version="4.0">
+ <class>CadastroGestaoUsuario</class>
+ <widget class="QDialog" name="CadastroGestaoUsuario">
+  <property name="geometry">
+   <rect>
+    <x>0</x>
+    <y>0</y>
+    <width>690</width>
+    <height>414</height>
+   </rect>
+  </property>
+  <property name="windowTitle">
+   <string>Azimute</string>
+  </property>
+  <property name="styleSheet">
+   <string notr="true">QMainWindow, QDialog, QWidget#centralwidget { background: #f1f4fa; } QLabel { color: #102a51; font-family: &quot;Segoe UI&quot;; font-size: 13px; } QLabel#tituloTela { background: #102a54; color: white; padding-left: 13px; font-size: 15px; } QLabel#perfilTela { color: #dce7ff; background: transparent; font-size: 11px; } QLabel#tituloBloco { font-weight: 700; } QFrame#painelConteudo, QFrame#painelAuxiliar { background: white; border: 1px solid #e5eaf3; border-radius: 5px; } QListWidget#menuLateral { border: 0; background: #102a54; color: #dee8fa; padding: 8px 7px; font-family: &quot;Segoe UI&quot;; font-size: 12px; outline: 0; } QListWidget#menuLateral::item { padding: 3px 4px; } QListWidget#menuLateral::item:selected { background: #f8faff; color: #102a54; border-radius: 3px; font-weight: 700; } QListWidget, QTableWidget { background: #e3ebf8; alternate-background-color: #edf2fa; border: 1px solid #d5deed; color: #152d50; } QHeaderView::section { background: #f1f4fa; color: #152d50; border: 0; padding: 4px; } QPushButton { background: #234e8c; color: white; font-weight: 600; border: 1px solid #234e8c; border-radius: 10px; padding: 2px 9px; } QPushButton:disabled { background: #f7f9fd; color: #647994; border: 1px solid #b5c2d6; } QPushButton#botaoSairSistema { background: #102a54; color: #dce7ff; border: 0; text-align: left; font-weight: 400; } QLineEdit, QDateEdit, QTimeEdit, QComboBox, QTextEdit { background: #f5f6f8; border: 1px solid #bec9d9; color: #152d50; padding-left: 4px; } QLineEdit:disabled, QDateEdit:disabled, QComboBox:disabled { background: #e9edf2; color: #66768a; }</string>
+  </property>
+  <widget class="QPushButton" name="botaoSairSistema">
+   <property name="geometry">
+    <rect>
+     <x>10</x>
+     <y>380</y>
+     <width>145</width>
+     <height>29</height>
+    </rect>
+   </property>
+   <property name="text">
+    <string>Sair do sistema</string>
+   </property>
+  </widget>
+  <widget class="QLabel" name="tituloTela">
+   <property name="geometry">
+    <rect>
+     <x>0</x>
+     <y>0</y>
+     <width>690</width>
+     <height>46</height>
+    </rect>
+   </property>
+   <property name="text">
+    <string>Cadastro e gestão de usuário</string>
+   </property>
+  </widget>
+  <widget class="QLabel" name="perfilTela">
+   <property name="geometry">
+    <rect>
+     <x>580</x>
+     <y>20</y>
+     <width>104</width>
+     <height>20</height>
+    </rect>
+   </property>
+   <property name="text">
+    <string>Dirigente da UEL</string>
+   </property>
+  </widget>
+  <widget class="QFrame" name="painelConteudo">
+   <property name="geometry">
+    <rect>
+     <x>190</x>
+     <y>60</y>
+     <width>475</width>
+     <height>254</height>
+    </rect>
+   </property>
+   <property name="frameShape">
+    <enum>QFrame::Shape::StyledPanel</enum>
+   </property>
+   <property name="frameShadow">
+    <enum>QFrame::Shadow::Raised</enum>
+   </property>
+   <widget class="QLineEdit" name="campoNomeUsuario">
+    <property name="geometry">
+     <rect>
+      <x>10</x>
+      <y>30</y>
+      <width>218</width>
+      <height>28</height>
+     </rect>
+    </property>
+    <property name="placeholderText">
+     <string>Nome</string>
+    </property>
+   </widget>
+   <widget class="QLineEdit" name="campoNascimentoUsuario">
+    <property name="geometry">
+     <rect>
+      <x>250</x>
+      <y>30</y>
+      <width>215</width>
+      <height>28</height>
+     </rect>
+    </property>
+    <property name="placeholderText">
+     <string>Data de nascimento</string>
+    </property>
+   </widget>
+   <widget class="QComboBox" name="campoPapelUsuario">
+    <property name="enabled">
+     <bool>true</bool>
+    </property>
+    <property name="geometry">
+     <rect>
+      <x>10</x>
+      <y>80</y>
+      <width>218</width>
+      <height>28</height>
+     </rect>
+    </property>
+    <item><property name="text"><string>Jovem</string></property></item>
+    <item><property name="text"><string>Chefe Escotista</string></property></item>
+    <item><property name="text"><string>Dirigente da UEL</string></property></item>
+   </widget>
+   <widget class="QSpinBox" name="campoSecaoUsuario">
+    <property name="enabled">
+     <bool>true</bool>
+    </property>
+    <property name="geometry">
+     <rect>
+      <x>250</x>
+      <y>80</y>
+      <width>215</width>
+      <height>28</height>
+     </rect>
+    </property>
+    <property name="maximum"><number>2147483647</number></property>
+    <property name="value"><number>2</number></property>
+    <property name="specialValueText"><string>Sem seção</string></property>
+   </widget>
+   <widget class="QLineEdit" name="campoVinculoUsuario">
+    <property name="enabled">
+     <bool>false</bool>
+    </property>
+    <property name="geometry">
+     <rect>
+      <x>10</x>
+      <y>130</y>
+      <width>218</width>
+      <height>28</height>
+     </rect>
+    </property>
+    <property name="placeholderText">
+     <string>Vínculo com a UEL</string>
+    </property>
+   </widget>
+   <widget class="QLineEdit" name="campoRecuperacaoUsuario">
+    <property name="enabled">
+     <bool>false</bool>
+    </property>
+    <property name="geometry">
+     <rect>
+      <x>250</x>
+      <y>130</y>
+      <width>215</width>
+      <height>28</height>
+     </rect>
+    </property>
+    <property name="placeholderText">
+     <string>Meio de recuperação de senha</string>
+    </property>
+   </widget>
+   <widget class="QLineEdit" name="campoResponsavelUsuario">
+    <property name="enabled">
+     <bool>false</bool>
+    </property>
+    <property name="geometry">
+     <rect>
+      <x>10</x>
+      <y>180</y>
+      <width>455</width>
+      <height>28</height>
+     </rect>
+    </property>
+    <property name="placeholderText">
+     <string>Contato / responsável legal (menores)</string>
+    </property>
+   </widget>
+   <widget class="QLabel" name="rotuloNomeUsuario">
+    <property name="geometry">
+     <rect>
+      <x>10</x>
+      <y>10</y>
+      <width>93</width>
+      <height>17</height>
+     </rect>
+    </property>
+    <property name="text">
+     <string>Nome</string>
+    </property>
+   </widget>
+   <widget class="QLabel" name="rotuloNascimentoUsuario">
+    <property name="geometry">
+     <rect>
+      <x>250</x>
+      <y>10</y>
+      <width>116</width>
+      <height>17</height>
+     </rect>
+    </property>
+    <property name="text">
+     <string>Data de nascimento</string>
+    </property>
+   </widget>
+   <widget class="QLabel" name="rotuloPapelUsuario">
+    <property name="geometry">
+     <rect>
+      <x>10</x>
+      <y>60</y>
+      <width>63</width>
+      <height>20</height>
+     </rect>
+    </property>
+    <property name="text">
+     <string>Papel</string>
+    </property>
+   </widget>
+   <widget class="QLabel" name="rotuloSecaoUsuario">
+    <property name="geometry">
+     <rect>
+      <x>250</x>
+      <y>60</y>
+     <width>105</width>
+      <height>20</height>
+     </rect>
+    </property>
+    <property name="text">
+     <string>ID da seção</string>
+    </property>
+   </widget>
+   <widget class="QLabel" name="rotuloVinculoUsuario">
+    <property name="geometry">
+     <rect>
+      <x>10</x>
+      <y>110</y>
+      <width>125</width>
+      <height>17</height>
+     </rect>
+    </property>
+    <property name="text">
+     <string>Vínculo com a UEL</string>
+    </property>
+   </widget>
+   <widget class="QLabel" name="rotuloRecuperacaoUsuario">
+    <property name="geometry">
+     <rect>
+      <x>250</x>
+      <y>110</y>
+      <width>183</width>
+      <height>17</height>
+     </rect>
+    </property>
+    <property name="text">
+     <string>Meio de recuperação de senha</string>
+    </property>
+   </widget>
+   <widget class="QLabel" name="rotuloResponsavelUsuario">
+    <property name="geometry">
+     <rect>
+      <x>10</x>
+      <y>160</y>
+      <width>224</width>
+      <height>17</height>
+     </rect>
+    </property>
+    <property name="text">
+     <string>Contato / responsável legal (menores)</string>
+    </property>
+   </widget>
+   <widget class="QPushButton" name="botaoSalvarUsuario">
+    <property name="geometry">
+     <rect>
+      <x>10</x>
+      <y>220</y>
+      <width>90</width>
+      <height>29</height>
+     </rect>
+    </property>
+    <property name="text">
+     <string>Salvar</string>
+    </property>
+   </widget>
+   <widget class="QPushButton" name="botaoDesativarUsuario">
+    <property name="enabled">
+     <bool>false</bool>
+    </property>
+    <property name="geometry">
+     <rect>
+      <x>110</x>
+      <y>220</y>
+      <width>90</width>
+      <height>29</height>
+     </rect>
+    </property>
+    <property name="text">
+     <string>Desativar</string>
+    </property>
+   </widget>
+  </widget>
+  <widget class="QListWidget" name="menuLateral">
+   <property name="geometry">
+    <rect>
+     <x>0</x>
+     <y>46</y>
+     <width>180</width>
+     <height>368</height>
+    </rect>
+   </property>
+   <property name="currentRow">
+    <number>5</number>
+   </property>
+   <item>
+    <property name="text">
+     <string>Usuário</string>
+    </property>
+   </item>
+   <item>
+    <property name="text">
+     <string>Perfil</string>
+    </property>
+   </item>
+   <item>
+    <property name="text">
+     <string>+ Jovem e Chefe Escotista</string>
+    </property>
+   </item>
+   <item>
+    <property name="text">
+     <string>Dirigente da UEL</string>
+    </property>
+   </item>
+   <item>
+    <property name="text">
+     <string>Administração de materiais</string>
+    </property>
+   </item>
+   <item>
+    <property name="text">
+     <string>Usuários</string>
+    </property>
+   </item>
+   <item>
+    <property name="text">
+     <string>Papéis e níveis de acesso</string>
+    </property>
+   </item>
+  </widget>
+  <zorder>tituloTela</zorder>
+  <zorder>perfilTela</zorder>
+  <zorder>painelConteudo</zorder>
+  <zorder>menuLateral</zorder>
+  <zorder>botaoSairSistema</zorder>
+ </widget>
+ <resources/>
+ <connections/>
+</ui>
