@@ -1,0 +1,253 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ui version="4.0">
+ <class>Alertas</class>
+ <widget class="QMainWindow" name="Alertas">
+  <property name="geometry">
+   <rect>
+    <x>0</x>
+    <y>0</y>
+    <width>690</width>
+    <height>414</height>
+   </rect>
+  </property>
+  <property name="windowTitle">
+   <string>Azimute</string>
+  </property>
+  <property name="styleSheet">
+   <string notr="true">QMainWindow, QDialog, QWidget#centralwidget { background: #f1f4fa; } QLabel { color: #102a51; font-family: &quot;Segoe UI&quot;; font-size: 13px; } QLabel#tituloTela { background: #102a54; color: white; padding-left: 13px; font-size: 15px; } QLabel#perfilTela { color: #dce7ff; background: transparent; font-size: 11px; } QLabel#tituloBloco { font-weight: 700; } QFrame#painelConteudo, QFrame#painelAuxiliar { background: white; border: 1px solid #e5eaf3; border-radius: 5px; } QListWidget#menuLateral { border: 0; background: #102a54; color: #dee8fa; padding: 8px 7px; font-family: &quot;Segoe UI&quot;; font-size: 12px; outline: 0; } QListWidget#menuLateral::item { padding: 3px 4px; } QListWidget#menuLateral::item:selected { background: #f8faff; color: #102a54; border-radius: 3px; font-weight: 700; } QListWidget, QTableWidget { background: #e3ebf8; alternate-background-color: #edf2fa; border: 1px solid #d5deed; color: #152d50; } QHeaderView::section { background: #f1f4fa; color: #152d50; border: 0; padding: 4px; } QPushButton { background: #234e8c; color: white; font-weight: 600; border: 1px solid #234e8c; border-radius: 10px; padding: 2px 9px; } QPushButton:disabled { background: #f7f9fd; color: #647994; border: 1px solid #b5c2d6; } QPushButton#botaoSairSistema { background: #102a54; color: #dce7ff; border: 0; text-align: left; font-weight: 400; } QLineEdit, QDateEdit, QTimeEdit, QComboBox, QTextEdit { background: #f5f6f8; border: 1px solid #bec9d9; color: #152d50; padding-left: 4px; } QLineEdit:disabled, QDateEdit:disabled, QComboBox:disabled { background: #e9edf2; color: #66768a; } QFrame#painelJustificativas { background: white; border: 1px solid #e5eaf3; border-radius: 5px; } QLabel#tituloBlocoProximaAtividade { font-weight: 700; }</string>
+  </property>
+  <widget class="QWidget" name="centralwidget">
+   <widget class="QLabel" name="tituloTela">
+    <property name="geometry">
+     <rect>
+      <x>0</x>
+      <y>0</y>
+      <width>690</width>
+      <height>46</height>
+     </rect>
+    </property>
+    <property name="text">
+     <string>Alertas</string>
+    </property>
+   </widget>
+   <widget class="QListWidget" name="menuLateral">
+    <property name="geometry">
+     <rect>
+      <x>0</x>
+      <y>46</y>
+      <width>180</width>
+      <height>368</height>
+     </rect>
+    </property>
+    <property name="currentRow">
+     <number>6</number>
+    </property>
+    <item>
+     <property name="text">
+      <string>Usuário</string>
+     </property>
+    </item>
+    <item>
+     <property name="text">
+      <string>Perfil</string>
+     </property>
+    </item>
+    <item>
+     <property name="text">
+      <string>Jovem</string>
+     </property>
+    </item>
+    <item>
+     <property name="text">
+      <string>Eventos e atividades</string>
+     </property>
+    </item>
+    <item>
+     <property name="text">
+      <string>Histórico de participação</string>
+     </property>
+    </item>
+    <item>
+     <property name="text">
+      <string>Registro de justificativa</string>
+     </property>
+    </item>
+    <item>
+     <property name="text">
+      <string>Alertas</string>
+     </property>
+    </item>
+   </widget>
+   <widget class="QPushButton" name="botaoSairSistema">
+    <property name="geometry">
+     <rect>
+      <x>10</x>
+      <y>380</y>
+      <width>145</width>
+      <height>29</height>
+     </rect>
+    </property>
+    <property name="text">
+     <string>Sair do sistema</string>
+    </property>
+   </widget>
+   <widget class="QLabel" name="perfilTela">
+    <property name="geometry">
+     <rect>
+      <x>580</x>
+      <y>20</y>
+      <width>104</width>
+      <height>20</height>
+     </rect>
+    </property>
+    <property name="text">
+     <string>Jovem</string>
+    </property>
+   </widget>
+   <widget class="QFrame" name="painelConteudo">
+    <property name="geometry">
+     <rect>
+      <x>190</x>
+      <y>60</y>
+      <width>231</width>
+      <height>105</height>
+     </rect>
+    </property>
+    <property name="frameShape">
+     <enum>QFrame::Shape::StyledPanel</enum>
+    </property>
+    <property name="frameShadow">
+     <enum>QFrame::Shadow::Raised</enum>
+    </property>
+    <widget class="QLabel" name="tituloBloco">
+     <property name="geometry">
+      <rect>
+       <x>10</x>
+       <y>10</y>
+       <width>156</width>
+       <height>17</height>
+      </rect>
+     </property>
+     <property name="text">
+      <string>Faltas consecutivas</string>
+     </property>
+    </widget>
+    <widget class="QLineEdit" name="campoFaltasConsecutivas">
+     <property name="enabled">
+      <bool>false</bool>
+     </property>
+     <property name="geometry">
+      <rect>
+       <x>10</x>
+       <y>40</y>
+       <width>211</width>
+       <height>28</height>
+      </rect>
+     </property>
+     <property name="placeholderText">
+      <string>Aviso</string>
+     </property>
+    </widget>
+   </widget>
+   <widget class="QFrame" name="painelAuxiliar">
+    <property name="geometry">
+     <rect>
+      <x>440</x>
+      <y>60</y>
+      <width>231</width>
+      <height>105</height>
+     </rect>
+    </property>
+    <property name="frameShape">
+     <enum>QFrame::Shape::StyledPanel</enum>
+    </property>
+    <property name="frameShadow">
+     <enum>QFrame::Shadow::Raised</enum>
+    </property>
+    <widget class="QLabel" name="tituloBlocoProximaAtividade">
+     <property name="geometry">
+      <rect>
+       <x>10</x>
+       <y>10</y>
+       <width>104</width>
+       <height>17</height>
+      </rect>
+     </property>
+     <property name="text">
+      <string>Próxima atividade</string>
+     </property>
+    </widget>
+    <widget class="QLabel" name="rotuloDescricaoProximaAtividade">
+     <property name="geometry">
+      <rect>
+       <x>10</x>
+       <y>80</y>
+       <width>133</width>
+       <height>17</height>
+      </rect>
+     </property>
+     <property name="text">
+      <string>Descrição da atividade</string>
+     </property>
+    </widget>
+    <widget class="QLineEdit" name="campoDataProximaAtividade">
+     <property name="enabled">
+      <bool>false</bool>
+     </property>
+     <property name="geometry">
+      <rect>
+       <x>10</x>
+       <y>40</y>
+       <width>211</width>
+       <height>28</height>
+      </rect>
+     </property>
+     <property name="placeholderText">
+      <string>Data</string>
+     </property>
+    </widget>
+   </widget>
+   <widget class="QFrame" name="painelJustificativas">
+    <property name="geometry">
+     <rect>
+      <x>190</x>
+      <y>180</y>
+      <width>481</width>
+      <height>145</height>
+     </rect>
+    </property>
+    <property name="frameShape">
+     <enum>QFrame::Shape::StyledPanel</enum>
+    </property>
+    <property name="frameShadow">
+     <enum>QFrame::Shadow::Raised</enum>
+    </property>
+    <widget class="QPushButton" name="botaoJustificativasPendentes">
+     <property name="geometry">
+      <rect>
+       <x>10</x>
+       <y>10</y>
+       <width>194</width>
+       <height>29</height>
+      </rect>
+     </property>
+     <property name="text">
+      <string>Justificativas pendentes</string>
+     </property>
+    </widget>
+    <widget class="QListWidget" name="listaAlertasJustificativas">
+     <property name="geometry">
+      <rect>
+       <x>10</x>
+       <y>50</y>
+       <width>461</width>
+       <height>84</height>
+      </rect>
+     </property>
+    </widget>
+   </widget>
+  </widget>
+ </widget>
+ <resources/>
+ <connections/>
+</ui>

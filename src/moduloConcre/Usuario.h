@@ -27,6 +27,9 @@ public:
     int sectionId() const;
 
 private:
+    UsuarioBody(const UsuarioBody&) = delete;
+    UsuarioBody& operator=(const UsuarioBody&) = delete;
+
     int id_;
     DadosUsuario dados_;
 };

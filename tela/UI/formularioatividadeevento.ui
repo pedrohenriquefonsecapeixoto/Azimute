@@ -1,0 +1,316 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ui version="4.0">
+ <class>FormularioAtividadeEvento</class>
+ <widget class="QDialog" name="FormularioAtividadeEvento">
+  <property name="geometry">
+   <rect>
+    <x>0</x>
+    <y>0</y>
+    <width>515</width>
+    <height>405</height>
+   </rect>
+  </property>
+  <property name="windowTitle">
+   <string>Azimute</string>
+  </property>
+  <property name="styleSheet">
+   <string notr="true">QMainWindow, QDialog, QWidget#centralwidget { background: #f1f4fa; }
+QLabel { color: #102a51; font-family: &quot;Segoe UI&quot;; font-size: 13px; }
+QLabel#tituloTela { background: #102a54; color: white; padding-left: 13px; font-size: 15px; }
+QLabel#perfilTela { color: #dce7ff; background: transparent; font-size: 11px; }
+QLabel#tituloBloco { font-weight: 700; }
+QFrame#painelConteudo, QFrame#painelAuxiliar { background: white; border: 1px solid #e5eaf3; border-radius: 5px; }
+QListWidget#menuLateral { border: 0; background: #102a54; color: #dee8fa; padding: 8px 7px; font-family: &quot;Segoe UI&quot;; font-size: 12px; outline: 0; }
+QListWidget#menuLateral::item { padding: 3px 4px; }
+QListWidget#menuLateral::item:selected { background: #f8faff; color: #102a54; border-radius: 3px; font-weight: 700; }
+QListWidget, QTableWidget { background: #e3ebf8; alternate-background-color: #edf2fa; border: 1px solid #d5deed; color: #152d50; }
+QHeaderView::section { background: #f1f4fa; color: #152d50; border: 0; padding: 4px; }
+QPushButton { background: #234e8c; color: white; font-weight: 600; border: 1px solid #234e8c; border-radius: 10px; padding: 2px 9px; }
+QPushButton:disabled { background: #f7f9fd; color: #647994; border: 1px solid #b5c2d6; }
+QPushButton#botaoSairSistema { background: #102a54; color: #dce7ff; border: 0; text-align: left; font-weight: 400; }
+QLineEdit, QDateEdit, QTimeEdit, QComboBox, QTextEdit { background: #f5f6f8; border: 1px solid #bec9d9; color: #152d50; padding-left: 4px; }
+QLineEdit:disabled, QDateEdit:disabled, QComboBox:disabled { background: #e9edf2; color: #66768a; }</string>
+  </property>
+  <widget class="QFrame" name="painelConteudo">
+   <property name="geometry">
+    <rect>
+     <x>20</x>
+     <y>20</y>
+     <width>475</width>
+     <height>365</height>
+    </rect>
+   </property>
+   <property name="frameShape">
+    <enum>QFrame::Shape::StyledPanel</enum>
+   </property>
+   <property name="frameShadow">
+    <enum>QFrame::Shadow::Raised</enum>
+   </property>
+   <widget class="QLineEdit" name="campoTituloAtividade">
+    <property name="geometry">
+     <rect>
+      <x>10</x>
+      <y>30</y>
+      <width>218</width>
+      <height>28</height>
+     </rect>
+    </property>
+    <property name="placeholderText">
+     <string>Título/descrição</string>
+    </property>
+   </widget>
+   <widget class="QLineEdit" name="campoDataAtividade">
+    <property name="geometry">
+     <rect>
+      <x>250</x>
+      <y>30</y>
+      <width>215</width>
+      <height>28</height>
+     </rect>
+    </property>
+    <property name="placeholderText">
+     <string>Data</string>
+    </property>
+   </widget>
+   <widget class="QLineEdit" name="campoHorarioAtividade">
+    <property name="geometry">
+     <rect>
+      <x>10</x>
+      <y>80</y>
+      <width>218</width>
+      <height>28</height>
+     </rect>
+    </property>
+    <property name="placeholderText">
+     <string>Horário</string>
+    </property>
+   </widget>
+   <widget class="QLineEdit" name="campoLocalAtividade">
+    <property name="geometry">
+     <rect>
+      <x>250</x>
+      <y>80</y>
+      <width>215</width>
+      <height>28</height>
+     </rect>
+    </property>
+    <property name="placeholderText">
+     <string>Local</string>
+    </property>
+   </widget>
+   <widget class="QLineEdit" name="campoTipoAtividade">
+    <property name="geometry">
+     <rect>
+      <x>10</x>
+      <y>130</y>
+      <width>218</width>
+      <height>28</height>
+     </rect>
+    </property>
+    <property name="placeholderText">
+     <string>Ex.: Evento</string>
+    </property>
+    <property name="toolTip">
+     <string>Escreva a primeira letra em maiúscula e as demais em minúsculas.</string>
+    </property>
+   </widget>
+   <widget class="QComboBox" name="campoRamoAtividade">
+    <property name="geometry">
+     <rect>
+      <x>250</x>
+      <y>130</y>
+      <width>215</width>
+      <height>28</height>
+     </rect>
+    </property>
+    <property name="placeholderText">
+     <string>Ramo ou seção</string>
+    </property>
+   </widget>
+   <widget class="QLineEdit" name="campoSituacaoAtividade">
+    <property name="enabled">
+     <bool>false</bool>
+    </property>
+    <property name="geometry">
+     <rect>
+      <x>10</x>
+      <y>180</y>
+      <width>455</width>
+      <height>28</height>
+     </rect>
+    </property>
+    <property name="placeholderText">
+     <string>programada · realizada · cancelada</string>
+    </property>
+   </widget>
+   <widget class="QLabel" name="rotuloTituloAtividade">
+    <property name="geometry">
+     <rect>
+      <x>10</x>
+      <y>10</y>
+      <width>93</width>
+      <height>17</height>
+     </rect>
+    </property>
+    <property name="text">
+     <string>Título/descrição</string>
+    </property>
+   </widget>
+   <widget class="QLabel" name="rotuloDataAtividade">
+    <property name="geometry">
+     <rect>
+      <x>250</x>
+      <y>10</y>
+      <width>63</width>
+      <height>20</height>
+     </rect>
+    </property>
+    <property name="text">
+     <string>Data</string>
+    </property>
+   </widget>
+   <widget class="QLabel" name="rotuloHorarioAtividade">
+    <property name="geometry">
+     <rect>
+      <x>10</x>
+      <y>60</y>
+      <width>63</width>
+      <height>20</height>
+     </rect>
+    </property>
+    <property name="text">
+     <string>Horário</string>
+    </property>
+   </widget>
+   <widget class="QLabel" name="rotuloLocalAtividade">
+    <property name="geometry">
+     <rect>
+      <x>250</x>
+      <y>60</y>
+      <width>63</width>
+      <height>20</height>
+     </rect>
+    </property>
+    <property name="text">
+     <string>Local</string>
+    </property>
+   </widget>
+   <widget class="QLabel" name="rotuloTipoAtividade">
+    <property name="geometry">
+     <rect>
+      <x>10</x>
+      <y>110</y>
+      <width>237</width>
+      <height>20</height>
+     </rect>
+    </property>
+    <property name="text">
+     <string>Tipo (só a inicial em maiúscula)</string>
+    </property>
+   </widget>
+   <widget class="QLabel" name="rotuloRamoAtividade">
+    <property name="geometry">
+     <rect>
+      <x>250</x>
+      <y>110</y>
+      <width>91</width>
+      <height>17</height>
+     </rect>
+    </property>
+    <property name="text">
+     <string>Ramo ou seção</string>
+    </property>
+   </widget>
+   <widget class="QLabel" name="rotuloSituacaoAtividade">
+    <property name="geometry">
+     <rect>
+      <x>10</x>
+      <y>160</y>
+      <width>63</width>
+      <height>20</height>
+     </rect>
+    </property>
+    <property name="text">
+     <string>Situação</string>
+    </property>
+   </widget>
+   <widget class="QPushButton" name="botaoSalvarAtividade">
+    <property name="geometry">
+     <rect>
+      <x>10</x>
+      <y>220</y>
+      <width>90</width>
+      <height>29</height>
+     </rect>
+    </property>
+    <property name="text">
+     <string>Salvar</string>
+    </property>
+   </widget>
+   <widget class="QPushButton" name="botaoRemoverFormularioAtividade">
+    <property name="enabled">
+     <bool>false</bool>
+    </property>
+    <property name="geometry">
+     <rect>
+      <x>110</x>
+      <y>220</y>
+      <width>90</width>
+      <height>29</height>
+     </rect>
+    </property>
+    <property name="text">
+     <string>Remover</string>
+    </property>
+   </widget>
+   <widget class="QLabel" name="avisoRemocaoAtividade">
+    <property name="geometry">
+     <rect>
+      <x>10</x>
+      <y>260</y>
+      <width>412</width>
+      <height>17</height>
+     </rect>
+    </property>
+    <property name="text">
+     <string>A remoção pede confirmação e preserva os registros de participação.</string>
+    </property>
+   </widget>
+   <widget class="QLabel" name="rotuloRegrasAtivas">
+    <property name="geometry">
+     <rect>
+      <x>10</x>
+      <y>285</y>
+      <width>120</width>
+      <height>20</height>
+     </rect>
+    </property>
+    <property name="text">
+     <string>Regras ativas</string>
+    </property>
+   </widget>
+   <widget class="QListWidget" name="listaRegrasAtivas">
+    <property name="geometry">
+     <rect>
+      <x>10</x>
+      <y>305</y>
+      <width>455</width>
+      <height>50</height>
+     </rect>
+    </property>
+    <property name="selectionMode">
+     <enum>QAbstractItemView::SelectionMode::NoSelection</enum>
+    </property>
+    <property name="focusPolicy">
+     <enum>Qt::FocusPolicy::NoFocus</enum>
+    </property>
+    <property name="editTriggers">
+     <set>QAbstractItemView::EditTrigger::NoEditTriggers</set>
+    </property>
+   </widget>
+  </widget>
+  <zorder>painelConteudo</zorder>
+ </widget>
+ <resources/>
+ <connections/>
+</ui>

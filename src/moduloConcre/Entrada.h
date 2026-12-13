@@ -33,6 +33,9 @@ public:
     int sectionId() const;
 
 private:
+    DadosUsuarioBody(const DadosUsuarioBody&) = delete;
+    DadosUsuarioBody& operator=(const DadosUsuarioBody&) = delete;
+
     string nome_;
     Data nasc_;
     string vinculo_, papel_;
@@ -141,6 +144,9 @@ public:
     string description() const;
 
 private:
+    DadosAtividadeBody(const DadosAtividadeBody&) = delete;
+    DadosAtividadeBody& operator=(const DadosAtividadeBody&) = delete;
+
     string titulo_;
     Data data_;
     string horario_, local_, tipo_, ramo_, descricao_;
@@ -270,6 +276,9 @@ public:
     int sectionId() const;
 
 private:
+    FiltroAtividadeBody(const FiltroAtividadeBody&) = delete;
+    FiltroAtividadeBody& operator=(const FiltroAtividadeBody&) = delete;
+
     Data inicio_, fim_;
     string situacao_;
     int idSecao_;
@@ -353,6 +362,9 @@ public:
     int sectionId() const;
 
 private:
+    FiltroHistoricoBody(const FiltroHistoricoBody&) = delete;
+    FiltroHistoricoBody& operator=(const FiltroHistoricoBody&) = delete;
+
     Data inicio_, fim_;
     int idIntegrante_, idSecao_;
 };
@@ -423,6 +435,10 @@ class FiltroAlertaBody : public Body {
 public:
     FiltroAlertaBody();
     virtual ~FiltroAlertaBody();
+
+private:
+    FiltroAlertaBody(const FiltroAlertaBody&) = delete;
+    FiltroAlertaBody& operator=(const FiltroAlertaBody&) = delete;
 };
 
 /**

@@ -7,8 +7,6 @@
  */
 class IServico {
 public:
-    /** @brief Inicializa a parte comum de um serviço. */
-    IServico() {}
     /** @brief Permite destruir um serviço derivado pelo tipo base. */
     virtual ~IServico() {}
 
@@ -26,7 +24,6 @@ public:
      */
     virtual bool remove(int idSessao) = 0;
 private:
-    IServico(const IServico&);
     IServico& operator=(const IServico&);
 };
 

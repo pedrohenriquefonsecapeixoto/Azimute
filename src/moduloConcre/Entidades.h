@@ -190,6 +190,8 @@ private:
     time_t registradoEm_;
 };
 
+class IBanco;
+
 /**
  * @brief Representa a justificativa de um integrante para uma atividade e seu estado de análise.
  */
@@ -204,7 +206,7 @@ public:
      * @param estado Estado da justificativa; Pendente por padrão.
      */
     explicit Justificativa(int id = 0, int idIntegrante = 0, int idAtividade = 0, int idSecao = 0,
-                           const string& estado = "Pendente");
+                           const string& estado = "Pendente", const string& motivo = "");
         
     /**
      * @brief Cria uma cópia de outra justificativa.
@@ -258,10 +260,14 @@ public:
      * @param estado Novo estado a ser armazenado, como Pendente, Aceita ou Recusada.
      */
     void setStatus(const string& estado) override;
+    string reason() const override;
 private:
+    friend class Repositorio;
     friend void unit_Justificativa_setStatus(void);   // teste unitario acessa o estado privado
     int id_, idIntegrante_, idAtividade_, idSecao_;
     string estado_;
+    string motivo_;
+    IBanco* banco_ = nullptr;
 };
 
 /**
@@ -281,6 +287,9 @@ public:
     int justificationId() const;
 
 private:
+    AlertaBody(const AlertaBody&) = delete;
+    AlertaBody& operator=(const AlertaBody&) = delete;
+
     int idDest_, idJust_;
 };
 

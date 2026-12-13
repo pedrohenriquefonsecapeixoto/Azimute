@@ -24,6 +24,9 @@ public:
     bool equals(const IData& outro) const;
 
 private:
+    DataBody(const DataBody&) = delete;
+    DataBody& operator=(const DataBody&) = delete;
+
     int ano_;
     int mes_;
     int dia_;

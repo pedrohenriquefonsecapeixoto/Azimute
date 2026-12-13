@@ -18,6 +18,7 @@
 #include "unit_ServicoUsuarios.h"
 #include "unit_ServicoAtividades.h"
 #include "unit_ServicoPresenca.h"
+#include "unit_Frequencia.h"
 #include "unit_tests.h"
 #include <iostream>
 
@@ -42,6 +43,7 @@ int main() {
     run_unit_test_ServicoUsuarios();
     run_unit_test_ServicoAtividades();
     run_unit_test_ServicoPresenca();
+    run_unit_test_Frequencia();
     run_unit_test_globals();
     std::cout << "\nUNITARIOS: OK\n";
     return 0;

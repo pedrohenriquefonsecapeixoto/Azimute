@@ -10,8 +10,38 @@
 
 using namespace std;
 
-ServicoPresenca::ServicoPresenca(IRepositorio& repo) : repositorio(repo) {}
+namespace {
+class FrequenciaPadrao : public ICalculoFrequencia {
+public:
+    FrequenciaPadrao() = default;
+    FrequenciaPadrao(const FrequenciaPadrao&) = default;
+    FrequenciaPadrao& operator=(const FrequenciaPadrao&) = default;
+    virtual ~FrequenciaPadrao() = default;
+
+    double calculate(const IColecao<IParticipacao>& registros) const override {
+        if (registros.size() == 0) return 0.0;
+        int presentes = 0;
+        for (int i = 0; i < registros.size(); ++i) {
+            const auto situacao = registros.at(i).status();
+            if (situacao == "Presente" || situacao == "Atraso") ++presentes;
+        }
+        return 100.0 * presentes / registros.size();
+    }
+};
+
+const FrequenciaPadrao& frequenciaPadrao() {
+    static const FrequenciaPadrao padrao;
+    return padrao;
+}
+}
+
+ServicoPresenca::ServicoPresenca(IRepositorio& repo)
+    : repositorio(repo), calculo_(&frequenciaPadrao()) {}
 ServicoPresenca::~ServicoPresenca(){}
+
+void ServicoPresenca::setCalculo(ICalculoFrequencia& calculo) {
+    calculo_ = &calculo;
+}
 
 bool ServicoPresenca::listMembers(int idAtividade, IColecao<IUsuario>& membros, int idSessao) const {
     return listMembersInto(idAtividade, membros, idSessao);
@@ -102,12 +132,7 @@ bool ServicoPresenca::attendancePercentage(const IFiltroHistorico& filtro, doubl
     Colecao<IParticipacao, Participacao> registros;
     if (!collect(filtro, registros, idSessao) || registros.size() == 0) 
         return false;
-    int comparecimentos = 0;
-    for (Iterador<IParticipacao> iterador = registros.iterator(); iterador.hasNext(); ) {
-        string situacao = iterador.next().status();
-        if (situacao == "Presente" || situacao == "Atraso") ++comparecimentos;
-    }
-    percentual = 100.0 * comparecimentos / registros.size();
+    percentual = calculo_->calculate(registros);
     return true;
 }
 

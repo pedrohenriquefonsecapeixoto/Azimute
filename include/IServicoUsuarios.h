@@ -10,6 +10,8 @@
  */
 class IServicoUsuarios : public virtual IServico {
 public:
+    virtual ~IServicoUsuarios() = default;
+
     using IServico::add; // mantém visível o add(sessão) ao lado do add(regra)
 
     /**

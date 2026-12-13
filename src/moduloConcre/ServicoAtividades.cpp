@@ -1,4 +1,5 @@
 #include "ServicoAtividades.h"
+#include <algorithm>
 #include "../../include/IRegra.h"
 #include "Colecao.h"
 #include "Entidades.h"
@@ -36,6 +37,14 @@ void ServicoAtividades::add(const IRegra<IDadosAtividade>& regra) {
     regras_.push_back(&regra); 
 }
 
+
+bool ServicoAtividades::substituirRegra(const IRegra<IDadosAtividade>& anterior,
+                                        const IRegra<IDadosAtividade>& nova) {
+    auto posicao = std::find(regras_.begin(), regras_.end(), &anterior);
+    if (posicao == regras_.end()) return false;
+    *posicao = &nova;
+    return true;
+}
 
 bool ServicoAtividades::query(const IFiltroAtividade& filtro, IColecao<IAtividade>& resultado, int idSessao) {
     return queryInto(filtro, resultado, idSessao);

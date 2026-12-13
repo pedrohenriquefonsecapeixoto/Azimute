@@ -33,7 +33,8 @@ public:
     IAtividade& createAtividade(int id, const IDadosAtividade& dados, int idSecao, const std::string& situacao) override;
     IParticipacao& createParticipacao(int idIntegrante, const std::string& situacao) override;
     IJustificativa& createJustificativa(int id, int idIntegrante, int idAtividade, int idSecao) override;
-    IJustificativa& createJustificativa(int id, int idIntegrante, int idAtividade, int idSecao, const std::string& estado) override;
+    IJustificativa& createJustificativa(int id, int idIntegrante, int idAtividade, int idSecao,
+                                       const std::string& estado, const std::string& motivo = "") override;
     IAlerta& createAlerta(int idDestinatario, int idJustificativa) override;
     IFiltroAtividade& createFiltroAtividade(const IData& inicio, const IData& fim) override;
     IFiltroAtividade& createFiltroAtividade(const IData& inicio, const IData& fim, const std::string& situacao) override;

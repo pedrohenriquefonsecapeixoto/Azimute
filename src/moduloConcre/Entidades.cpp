@@ -1,4 +1,5 @@
 #include "Entidades.h"
+#include "IBanco.h"
 using namespace std;
 
 Atividade::Atividade() : id_(0), idSecao_(0){}
@@ -94,13 +95,13 @@ void Participacao::attach(int idAtividade, time_t quando) {
 }
 
 Justificativa::Justificativa(int id, int idIntegrante, int idAtividade, int idSecao,
-                       const string& estado)
+                       const string& estado, const string& motivo)
     : id_(id), idIntegrante_(idIntegrante), idAtividade_(idAtividade),
-      idSecao_(idSecao), estado_(estado) {}
+      idSecao_(idSecao), estado_(estado), motivo_(motivo) {}
 
 Justificativa::Justificativa(const Justificativa& outro)
     : IJustificativa(outro), id_(outro.id_), idIntegrante_(outro.idIntegrante_), idAtividade_(outro.idAtividade_),
-      idSecao_(outro.idSecao_), estado_(outro.estado_) {}
+      idSecao_(outro.idSecao_), estado_(outro.estado_), motivo_(outro.motivo_) {}
 
 Justificativa& Justificativa::operator=(const Justificativa& outro) {
     if (this != &outro) {
@@ -109,6 +110,7 @@ Justificativa& Justificativa::operator=(const Justificativa& outro) {
         idAtividade_ = outro.idAtividade_;
         idSecao_ = outro.idSecao_;
         estado_ = outro.estado_;
+        motivo_ = outro.motivo_;
     }
     return *this;
 }
@@ -136,7 +138,13 @@ string Justificativa::status() const{
 }
 
 void Justificativa::setStatus(const string& estado){ 
-    estado_ = estado; 
+    string novoEstado = estado;
+    if (banco_) banco_->atualizarEstadoJustificativa(id_, novoEstado);
+    estado_.swap(novoEstado);
+}
+
+string Justificativa::reason() const {
+    return motivo_;
 }
 
 // ---------------- Alerta: Body (estado) ----------------
